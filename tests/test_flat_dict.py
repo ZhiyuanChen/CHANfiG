@@ -391,3 +391,199 @@ def test_anno_validate():
     anno_dict.mode = "invalid"
     with pytest.raises(TypeError, match="'mode' has invalid type"):
         anno_dict.validate()
+
+
+def test_class_attributes_and_properties_keep_descriptor_priority():
+    class WithClassAttributes(FlatDict):
+        label = "class label"
+
+        @property
+        def status(self):
+            return "property"
+
+    obj = WithClassAttributes(label="mapping label", status="mapping status", keys="mapping keys")
+    assert obj.label == "mapping label"
+    assert obj.status == "property"
+    assert obj["status"] == "mapping status"
+    assert callable(obj.keys)
+    assert obj["keys"] == "mapping keys"
+    del obj["label"]
+    assert obj.label == "class label"
+
+
+def test_slots_keep_values_independent_of_mapping():
+    class WithSlot(FlatDict):
+        __slots__ = ("slot",)
+
+    obj = WithSlot(slot="mapping")
+    assert obj.slot == "mapping"
+    object.__setattr__(obj, "slot", "slot value")
+    assert obj.slot == "slot value"
+    assert obj["slot"] == "mapping"
+    del obj["slot"]
+    assert obj.slot == "slot value"
+
+
+def test_pickle_preserves_metadata_written_before_mapping_key():
+    from pickle import dumps, loads
+
+    config = FlatDict()
+    config.setattr("value", "metadata")
+    config.setattr("__chanfig_storage_version__", "user metadata")
+    config["value"] = 1
+
+    for result in (copy(config), loads(dumps(config))):
+        assert result.value == 1
+        assert result.getattr("value") == "metadata"
+        assert result.getattr("__chanfig_storage_version__") == "user metadata"
+
+
+def test_descriptor_takes_precedence_over_mapping_key():
+    from functools import cached_property
+
+    class Custom(FlatDict):
+        @cached_property
+        def value(self):
+            return 1
+
+    config = Custom(value=2)
+    assert config.value == 1
+    assert config["value"] == 2
+
+
+def test_mapping_mutations_share_one_source_with_attribute_reads():
+    config = FlatDict(a=1)
+    assert "a" not in vars(config)
+    config.update(a=2)
+    assert config.a == config["a"] == 2
+    config |= {"a": 3}
+    assert config.a == config["a"] == 3
+    assert config.popitem() == ("a", 3)
+    with pytest.raises(AttributeError):
+        _ = config.a
+
+
+def test_attribute_assignment_respects_interface_names():
+    class Slotted(FlatDict):
+        __slots__ = ("flag",)
+
+    config = Slotted()
+    config.flag = "slot"
+    config["flag"] = "entry"
+    assert config.flag == "slot"
+    assert config["flag"] == "entry"
+    del config.flag
+    assert config["flag"] == "entry"
+    with pytest.raises(AttributeError):
+        config.keys = 1
+    assert "keys" not in config
+
+
+def test_copy_preserves_shared_key_value_and_slot():
+    class IdentityKey:
+        pass
+
+    class Slotted(FlatDict):
+        __slots__ = ("slot",)
+
+    key = IdentityKey()
+    config = Slotted({key: key})
+    config.setattr("metadata", key)
+    object.__setattr__(config, "slot", key)
+    assert next(iter(copy(config))) is key
+    result = deepcopy(config)
+    copied_key = next(iter(result))
+    assert copied_key is not key
+    assert copied_key is result[copied_key] is result.slot is result.getattr("metadata")
+
+
+def test_late_inherited_property_respects_getter_and_setter():
+    class Parent(FlatDict):
+        pass
+
+    class Child(Parent):
+        pass
+
+    config = Child(value=1)
+    assert config.value == 1  # Populate the class attribute cache first.
+
+    def read_value(self):
+        return self.getattr("property_value", 2)
+
+    def write_value(self, value):
+        self.setattr("property_value", value)
+
+    Parent.value = property(read_value, write_value)
+    assert config.value == 2
+    config.value = 3
+    assert config.value == 3
+    assert config["value"] == 1
+
+
+def test_late_method_addition_and_removal_changes_attribute_resolution():
+    class Custom(FlatDict):
+        pass
+
+    config = Custom(action="mapping value")
+    assert config.action == "mapping value"  # Populate the class attribute cache first.
+    Custom.action = lambda self: "method result"
+    assert config.action() == "method result"
+    assert config["action"] == "mapping value"
+    del Custom.action
+    assert config.action == "mapping value"
+
+
+def test_attribute_cache_does_not_occupy_a_slot():
+    class Custom(FlatDict):
+        __slots__ = ("_method_names_",)
+
+    config = Custom(value=1)
+    config._method_names_ = "slot"
+    assert config.value == 1
+    assert config._method_names_ == "slot"
+    assert copy(config)._method_names_ == "slot"
+
+
+def test_explicit_metadata_cannot_shadow_mapping_interface():
+    config = FlatDict(items=1)
+    with pytest.warns(RuntimeWarning):
+        config.setattr("items", "metadata")
+    config.setattr("get", "metadata getter")
+    assert list(config.items()) == [("items", 1)]
+    assert config.get("items") == 1
+    assert config.getattr("items") == "metadata"
+    assert config.popattr("get") == "metadata getter"
+    assert callable(config.get)
+
+
+def test_copy_has_independent_metadata_namespace():
+    config = FlatDict()
+    config.setattr("label", [1])
+    result = config.copy()
+    assert result.label is config.label
+    result.delattr("label")
+    assert config.getattr("label") == [1]
+
+
+def test_explicit_metadata_cannot_override_frozen_mutation_guard():
+    from chanfig import Config
+
+    config = Config(value=1).freeze()
+    config.setattr("_check_mutable", lambda: None)
+    with pytest.raises(ValueError):
+        config.update(value=2)
+    assert config.value == 1
+
+
+def test_child_factory_keeps_explicit_metadata_when_inheriting_parent_metadata():
+    from chanfig import Config
+
+    def factory():
+        child = Config()
+        child.setattr("child_label", "child")
+        return child
+
+    config = Config(default_factory=factory)
+    config.setattr("parent_label", "parent")
+    assert config.child.getattr("child_label") == "child"
+    assert config.child.getattr("parent_label") == "parent"

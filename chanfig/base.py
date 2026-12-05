@@ -21,8 +21,24 @@ from __future__ import annotations
 
 from typing import Any
 
+# Key by identity rather than equality: custom metaclasses can redefine hashing.
+# A weak reference avoids keeping short-lived configuration classes alive.
+_ATTRIBUTE_NAMES: dict[int, tuple[Any, Any]] = {}
+
+
+def _clear_attribute_names() -> None:
+    _ATTRIBUTE_NAMES.clear()
+
 
 class DictMeta(type(dict)):  # type: ignore[misc]
+    def __setattr__(cls, name: str, value: Any) -> None:
+        super().__setattr__(name, value)
+        _clear_attribute_names()
+
+    def __delattr__(cls, name: str) -> None:
+        super().__delattr__(name)
+        _clear_attribute_names()
+
     def __call__(cls, *args: Any, **kwargs: Any) -> Any:
         # if hasattr(cls, '__before_init__'):
         #     cls.__before_init__()

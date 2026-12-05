@@ -22,7 +22,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-from .flat_dict import FlatDict
+from .flat_dict import FlatDict, _inherit_instance_attrs
 from .utils import Null
 
 
@@ -76,6 +76,11 @@ class DefaultDict(FlatDict):
         super().__init__(*args, **kwargs)
 
     def __missing__(self, name: Any, default=Null) -> Any:  # pylint: disable=R1710
+        try:
+            self._check_mutable()
+        except ValueError as exc:
+            # A missing read on an immutable mapping must not create a value.
+            raise KeyError(name) from exc
         if default is Null:
             factory = self.getattr("default_factory", None)
             if not factory or (isinstance(name, str) and name.startswith("__") and name.endswith("__")):
@@ -84,7 +89,7 @@ class DefaultDict(FlatDict):
                 raise KeyError(message) from None
             default = factory()
         if isinstance(default, FlatDict):
-            default.__dict__.update(self._instance_attrs())
+            _inherit_instance_attrs(self, default)
         super().set(name, default)
         # CHANfiG might auto convert data type during `set`, which will change the value in place.
         # So we need to `get` the value, instead of return `default`.

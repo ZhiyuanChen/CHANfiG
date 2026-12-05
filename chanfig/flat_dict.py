@@ -22,16 +22,20 @@
 from __future__ import annotations
 
 from argparse import Namespace
-from collections.abc import Callable, Generator, Iterable, Mapping, MutableMapping, Sequence, Set
+from collections import Counter
+from collections.abc import Callable, Container, Generator, Iterable, Mapping, MutableMapping, Sequence, Set
 from contextlib import contextmanager, suppress
 from copy import copy, deepcopy
+from inspect import getattr_static
 from io import IOBase
 from json import dumps as json_dumps
 from json import loads as json_loads
 from os import PathLike
 from os.path import splitext
+from types import MemberDescriptorType
 from typing import IO, Any
 from warnings import warn
+from weakref import ref
 
 from lazy_imports import try_import
 from typing_extensions import Self
@@ -45,7 +49,7 @@ except ImportError:
     from tomli import load as toml_load  # type: ignore[no-redef]
     from tomli import loads as toml_loads  # type: ignore[no-redef]
 
-from .base import DictMeta
+from .base import _ATTRIBUTE_NAMES, DictMeta
 from .io import (
     JSON_EXTENSIONS,
     TOML_EXTENSIONS,
@@ -78,8 +82,7 @@ with try_import() as torch_import:
 
 _MISSING = object()  # private sentinel for getattr fast path (distinct from Null)
 
-# Internal attribute names stored in __dict__ by setattr/getattr.
-# These must NOT be overwritten by dual-storage mirroring.
+# Instance settings whose names may also appear as mapping keys.
 _INTERNAL_ATTRS = frozenset(
     {
         "indent",
@@ -93,27 +96,93 @@ _INTERNAL_ATTRS = frozenset(
 )
 
 
-def method_names(cls: type) -> frozenset[str]:
-    """Return names that are methods/properties/descriptors on cls.
+_METADATA_ATTR = "__chanfig_metadata__"
 
-    Computed once per class and stored as ``cls._method_names_``.
-    """
-    result = cls.__dict__.get("_method_names_")
-    if result is not None:
-        return result
-    names: set[str] = set()
-    for name in dir(cls):
-        if name.startswith("__") and name.endswith("__"):
-            names.add(name)
-            continue
-        try:
-            value = getattr(cls, name)
-        except Exception:
-            continue
-        if callable(value) or isinstance(value, (property, staticmethod, classmethod)):
-            names.add(name)
-    result = frozenset(names)
-    cls._method_names_ = result  # type: ignore[attr-defined]
+
+def _put_metadata(obj: FlatDict, name: str, value: Any) -> None:
+    attrs = object.__getattribute__(obj, "__dict__")
+    if name in _INTERNAL_ATTRS:
+        attrs[name] = value
+    else:
+        attrs.setdefault(_METADATA_ATTR, {})[name] = value
+
+
+def _copy_instance_attrs(obj: FlatDict) -> dict[str, Any]:
+    attrs = object.__getattribute__(obj, "__dict__").copy()
+    if _METADATA_ATTR in attrs:
+        attrs[_METADATA_ATTR] = attrs[_METADATA_ATTR].copy()
+    return attrs
+
+
+def _inherit_instance_attrs(source: FlatDict, target: FlatDict) -> None:
+    parent = _copy_instance_attrs(source)
+    metadata = parent.pop(_METADATA_ATTR, None)
+    attrs = object.__getattribute__(target, "__dict__")
+    attrs.update(parent)
+    if metadata:
+        attrs.setdefault(_METADATA_ATTR, {}).update(metadata)
+
+
+class _DynamicAttributeNames:
+    """Resolve only the requested name when an MRO has mutable foreign bases."""
+
+    def __init__(self, cls: type) -> None:
+        self._owner = ref(cls)
+
+    def __contains__(self, name: object) -> bool:
+        if not isinstance(name, str):
+            return False
+        if name in _INTERNAL_ATTRS:
+            return True
+        owner = self._owner()
+        if owner is None:
+            return False
+        for base in owner.__mro__:
+            namespace = vars(base)
+            if name in namespace:
+                value = namespace[name]
+                return (
+                    name.startswith("__")
+                    or callable(value)
+                    or isinstance(value, (classmethod, staticmethod))
+                    or hasattr(type(value), "__get__")
+                )
+        return False
+
+
+def method_names(cls: type) -> Container[str]:
+    """Return names whose class attributes take precedence over mapping keys."""
+    entry = _ATTRIBUTE_NAMES.get(id(cls))
+    if entry is not None:
+        return entry[1]
+    # Plain mixins can change without going through DictMeta invalidation.
+    cacheable = all(type(base) is DictMeta or base is object or base is dict for base in cls.__mro__)
+    if not cacheable:
+        result: Container[str] = _DynamicAttributeNames(cls)
+    else:
+        names: set[str] = set(_INTERNAL_ATTRS)
+        seen: set[str] = set()
+        for base in cls.__mro__:
+            for name, value in vars(base).items():
+                if name in seen:
+                    continue
+                seen.add(name)
+                if (
+                    name.startswith("__")
+                    or callable(value)
+                    or isinstance(value, (classmethod, staticmethod))
+                    or hasattr(type(value), "__get__")
+                ):
+                    names.add(name)
+        result = frozenset(names)
+    key = id(cls)
+
+    def discard(owner_ref):
+        current = _ATTRIBUTE_NAMES.get(key)
+        if current is not None and current[0] is owner_ref:
+            _ATTRIBUTE_NAMES.pop(key, None)
+
+    _ATTRIBUTE_NAMES[key] = (ref(cls, discard), result)
     return result
 
 
@@ -126,7 +195,7 @@ def has_annotations(cls: type) -> bool:
     if result is not None:
         return result
     result = any(get_cached_annotations(klass, copy=False) for klass in cls.__mro__)
-    cls._has_annotations_ = result  # type: ignore[attr-defined]
+    type.__setattr__(cls, "_has_annotations_", result)
     return result
 
 
@@ -144,8 +213,39 @@ def class_defaults(cls: type) -> dict[str, Any]:
         for k in annos:
             if k not in defaults and k in klass.__dict__:
                 defaults[k] = klass.__dict__[k]
-    cls.class_defaults_ = defaults  # type: ignore[attr-defined]
+    type.__setattr__(cls, "class_defaults_", defaults)
     return defaults
+
+
+def _new_flat_dict(cls: type):
+    """Allocate storage without running subclass initialization."""
+    return dict.__new__(cls)
+
+
+def _restore_snapshot(obj: FlatDict, snapshot: tuple[dict[Any, Any], Any]) -> None:
+    values, state = snapshot
+    dict.update(obj, values)
+    if state is not None:
+        obj.__setstate__(state)
+
+
+def _slot_descriptors(cls: type):
+    for base in cls.__mro__:
+        for name, descriptor in vars(base).items():
+            if isinstance(descriptor, MemberDescriptorType):
+                yield name, descriptor
+
+
+def _populated_slots(obj: FlatDict, descriptors: Iterable[tuple[str, MemberDescriptorType]] | None = None):
+    cls = type(obj)
+    if descriptors is None:
+        descriptors = _slot_descriptors(cls)
+    for name, descriptor in descriptors:
+        try:
+            value = descriptor.__get__(obj, cls)
+        except AttributeError:
+            continue
+        yield name, descriptor, value
 
 
 def _set_item(obj: Mapping, key: Any, value: Any) -> None:
@@ -179,7 +279,7 @@ class FlatDict(dict, metaclass=DictMeta):
         indent: Indentation level in printing and dumping to json or yaml.
 
     Notes:
-        `FlatDict` uses dual storage (dict + `__dict__`) and `__getattr__` to support attribute-style access.
+        `FlatDict` keeps configuration values in the mapping and instance attributes in `__dict__`.
         All internal attributes should be set and get through `flat_dict.setattr` and `flat_dict.getattr`.
 
         Although it is possible to override other internal methods, it is not recommended to do so.
@@ -250,11 +350,52 @@ class FlatDict(dict, metaclass=DictMeta):
         pass
 
     def _instance_attrs(self) -> dict[str, Any]:
-        """Return __dict__ entries that are NOT dual-storage mirrors (i.e. internal attrs + user setattr values)."""
-        return {k: v for k, v in self.__dict__.items() if not dict.__contains__(self, k)}
+        """Return an independent instance and metadata namespace with shared values."""
+        return _copy_instance_attrs(self)
 
-    # No __getattribute__ override — dual storage means Python's C-level
-    # object.__getattribute__ finds dict values in __dict__ directly.
+    def __getattribute__(self, name: str) -> Any:
+        value = dict.get(self, name, _MISSING)
+        if value is not _MISSING:
+            cls = type(self)
+            entry = _ATTRIBUTE_NAMES.get(id(cls))
+            names = entry[1] if entry is not None else method_names(cls)
+            if name not in names:
+                return value
+        return object.__getattribute__(self, name)
+
+    def __reduce__(self):
+        # Pickle memoizes the new instance before restoring its state. Keep entries
+        # in the snapshot so self-references work and writes do not revalidate values.
+        snapshot = dict(dict.items(self)), self.__getstate__()
+        return _new_flat_dict, (type(self),), snapshot, None, None, _restore_snapshot
+
+    def __getstate__(self):
+        """Return instance attributes and, when present, slot state."""
+        cls = type(self)
+        descriptors = tuple(_slot_descriptors(cls))
+        counts = Counter(name for name, _ in descriptors)
+        slots: dict[str | tuple[type, str], Any] = {}
+        for name, descriptor, value in _populated_slots(self, descriptors):
+            # Qualify shared or shadowed names even when another descriptor is unset.
+            if counts[name] > 1 or getattr_static(cls, name, None) is not descriptor:
+                slots[descriptor.__objclass__, name] = value
+            else:
+                slots[name] = value
+        attrs = object.__getattribute__(self, "__dict__").copy()
+        return (attrs, slots) if slots else attrs
+
+    def __setstate__(self, state):
+        """Restore instance attributes and slots in the current state format."""
+        attrs, slots = state if isinstance(state, tuple) else (state, None)
+        if attrs is not None:
+            object.__getattribute__(self, "__dict__").update(attrs)
+        if slots:
+            for key, value in slots.items():
+                if isinstance(key, tuple):
+                    owner, name = key
+                    vars(owner)[name].__set__(self, value)
+                else:
+                    object.__setattr__(self, key, value)
 
     def get(self, name: Any, default: Any = None) -> Any:
         r"""
@@ -289,16 +430,20 @@ class FlatDict(dict, metaclass=DictMeta):
         return self.__missing__(name)
 
     def __getitem__(self, name: Any) -> Any:
-        return self.get(name, default=Null)
+        if type(self).__getattribute__ is FlatDict.__getattribute__:
+            # get is a method, so ordinary attribute resolution already finds the right binding.
+            getter = object.__getattribute__(self, "get")
+        else:
+            getter = self.get
+        return getter(name, default=Null)
 
     def __getattr__(self, name: Any) -> Any:
-        # Called only when object.__getattribute__ fails to find *name*
-        # in __dict__ or the class MRO.  Two cases:
-        #  1. Key in dict but not mirrored (method-name collision) — fast path.
-        #  2. Key not in dict — delegate to get() for proper missing-key semantics
-        #     (frozen checks, fallback, default_factory, etc.).
+        # Fall back to a mapping key if a descriptor is unset, then to normal missing-key handling.
         if dict.__contains__(self, name):
             return dict.__getitem__(self, name)
+        metadata = object.__getattribute__(self, "__dict__").get(_METADATA_ATTR)
+        if metadata is not None and name in metadata:
+            return metadata[name]
         try:
             return self.get(name, default=Null)
         except KeyError as exc:
@@ -341,15 +486,34 @@ class FlatDict(dict, metaclass=DictMeta):
                 value = honor_annotation(value, anno)
 
         dict.__setitem__(self, name, value)
-        # Dual storage: mirror to __dict__ for C-level attribute access
-        if isinstance(name, str) and name not in _INTERNAL_ATTRS and name not in method_names(self.__class__):
-            object.__setattr__(self, name, value)
 
     def __setitem__(self, name: Any, value: Any) -> None:
         self.set(name, value)
 
-    def __setattr__(self, name: Any, value: Any) -> None:
-        self.set(name, value)
+    def __setattr__(self, name: str, value: Any) -> None:
+        if name not in method_names(type(self)):
+            self.set(name, value)
+            return
+        descriptor = getattr_static(type(self), name, None)
+        if name in _INTERNAL_ATTRS or name.startswith("__") or not hasattr(type(descriptor), "__set__"):
+            raise AttributeError(f"Use item assignment for the configuration key {name!r}")
+        self._check_mutable()
+        object.__setattr__(self, name, value)
+
+    def _check_mutable(self) -> None:
+        """Let subclasses reject a mutation at its destination."""
+
+    def update(self, *args: Any, **kwargs: Any) -> None:
+        self._check_mutable()
+        dict.update(self, *args, **kwargs)
+
+    def __ior__(self, other: Any) -> Self:  # type: ignore[misc]
+        self.update(other)
+        return self
+
+    def popitem(self) -> tuple[Any, Any]:
+        self._check_mutable()
+        return dict.popitem(self)
 
     def delete(self, name: Any) -> None:
         r"""
@@ -378,28 +542,26 @@ class FlatDict(dict, metaclass=DictMeta):
         """
 
         dict.__delitem__(self, name)
-        self.__dict__.pop(name, None)
 
     def __delitem__(self, name: Any) -> None:
         return self.delete(name)
 
-    def __delattr__(self, name: Any) -> None:
+    def __delattr__(self, name: str) -> None:
+        if name in method_names(type(self)):
+            descriptor = getattr_static(type(self), name, None)
+            if name in _INTERNAL_ATTRS or name.startswith("__") or not hasattr(type(descriptor), "__delete__"):
+                raise AttributeError(f"Use item deletion for the configuration key {name!r}")
+            self._check_mutable()
+            object.__delattr__(self, name)
+            return
         try:
             self.delete(name)
         except KeyError:
             raise AttributeError(f"'{self.__class__.__name__}' object has no attribute '{name}'") from None
 
     def clear(self) -> None:
+        self._check_mutable()
         dict.clear(self)
-        # Rebuild __dict__ keeping only internal attrs
-        internal = {k: v for k, v in self.__dict__.items() if k in _INTERNAL_ATTRS}
-        self.__dict__.clear()
-        self.__dict__.update(internal)
-
-    def pop(self, name: Any, *args) -> Any:
-        result = dict.pop(self, name, *args)
-        self.__dict__.pop(name, None)
-        return result
 
     def __missing__(self, name: Any) -> Any:  # pylint: disable=R1710
         suggestion = self._suggest_key(name)
@@ -478,22 +640,22 @@ class FlatDict(dict, metaclass=DictMeta):
             3
         """
 
-        # Fast path for internal attrs (frozen, separator, etc.) — simple __dict__ lookup.
+        attrs = object.__getattribute__(self, "__dict__")
+        # Internal settings use only instance metadata.
         if name in _INTERNAL_ATTRS:
-            val = self.__dict__.get(name, _MISSING)
+            val = attrs.get(name, _MISSING)
             if val is not _MISSING:
                 return val
             if default is not Null:
                 return default
             raise AttributeError(f"'{self.__class__.__name__}' object has no attribute '{name}'") from None
 
-        # Check conflicting attrs store first (setattr values for keys also in dict)
-        conflicting = self.__dict__.get("_conflicting_attrs_")
-        if conflicting and name in conflicting:
-            return conflicting[name]
-        if name in self.__dict__ and not dict.__contains__(self, name):
-            return self.__dict__[name]
-        for cls in self.__class__.__mro__:
+        metadata = attrs.get(_METADATA_ATTR)
+        if metadata is not None and name in metadata:
+            return metadata[name]
+        if name != _METADATA_ATTR and name in attrs:
+            return attrs[name]
+        for cls in type(self).__mro__:
             annos = get_cached_annotations(cls, copy=False)
             if name in cls.__dict__ and name not in annos:
                 return cls.__dict__[name]
@@ -529,25 +691,13 @@ class FlatDict(dict, metaclass=DictMeta):
             1031
         """
 
-        # Fast path for internal attrs — these never conflict with dict keys.
-        if name in _INTERNAL_ATTRS:
-            self.__dict__[name] = value
-            return
-
-        if name in self:
+        if name not in _INTERNAL_ATTRS and dict.__contains__(self, name):
             warn(
                 f"{name} already exists in {self.__class__.__name__}.\n"
                 f"Users must call `{self.__class__.__name__}.getattr()` to retrieve conflicting attribute value.",
                 RuntimeWarning,
             )
-            # Store in separate sub-dict to avoid shadowing the dual-storage mirror
-            attrs = self.__dict__.get("_conflicting_attrs_")
-            if attrs is None:
-                attrs = {}
-                object.__setattr__(self, "_conflicting_attrs_", attrs)
-            attrs[name] = value
-        else:
-            self.__dict__[name] = value
+        _put_metadata(self, name, value)
 
     def delattr(self, name: str) -> None:
         r"""
@@ -569,13 +719,7 @@ class FlatDict(dict, metaclass=DictMeta):
             AttributeError: 'FlatDict' object has no attribute 'name'
         """
 
-        conflicting = self.__dict__.get("_conflicting_attrs_")
-        if conflicting and name in conflicting:
-            del conflicting[name]
-            return
-        if name not in self.__dict__ or dict.__contains__(self, name):
-            raise AttributeError(f"'{self.__class__.__name__}' object has no attribute '{name}'") from None
-        del self.__dict__[name]
+        self.popattr(name)
 
     def hasattr(self, name: str) -> bool:
         r"""
@@ -592,14 +736,10 @@ class FlatDict(dict, metaclass=DictMeta):
         """
 
         try:
-            conflicting = self.__dict__.get("_conflicting_attrs_")
-            if conflicting and name in conflicting:
-                return True
-            if (name in self.__dict__ and not dict.__contains__(self, name)) or name in self.__class__.__dict__:
-                return True
-            return super().hasattr(name)  # type: ignore[misc]
+            self.getattr(name)
         except AttributeError:
             return False
+        return True
 
     def popattr(self, name: str, default: Any = Null) -> Any:
         r"""
@@ -615,14 +755,15 @@ class FlatDict(dict, metaclass=DictMeta):
             1
         """
 
-        conflicting = self.__dict__.get("_conflicting_attrs_")
-        if conflicting and name in conflicting:
-            return conflicting.pop(name)
-        if (name not in self.__dict__ or dict.__contains__(self, name)) and default is Null:
-            raise AttributeError(f"'{self.__class__.__name__}' object has no attribute '{name}'") from None
-        if name in self.__dict__ and not dict.__contains__(self, name):
-            return self.__dict__.pop(name)
-        return default
+        attrs = object.__getattribute__(self, "__dict__")
+        metadata = attrs.get(_METADATA_ATTR)
+        if metadata is not None and name in metadata:
+            return metadata.pop(name)
+        if name != _METADATA_ATTR and name in attrs:
+            return attrs.pop(name)
+        if default is not Null:
+            return default
+        raise AttributeError(f"'{type(self).__name__}' object has no attribute '{name}'")
 
     def dict(self, flatten: bool = False) -> Mapping | Sequence | Set:
         r"""
@@ -1158,9 +1299,19 @@ class FlatDict(dict, metaclass=DictMeta):
         torch_import.check()
         return self.tpu()
 
+    def __copy__(self) -> Self:
+        result = _new_flat_dict(type(self))
+        dict.update(result, dict.items(self))
+        object.__getattribute__(result, "__dict__").update(_copy_instance_attrs(self))
+        for _, descriptor, value in _populated_slots(self):
+            descriptor.__set__(result, value)
+        return result
+
     def copy(self) -> Self:
         r"""
-        Create a shallow copy of `FlatDict`.
+        Copy the mapping, instance attributes and slots, sharing their values.
+
+        Subclasses with additional construction requirements can implement `__copy__`.
 
         Examples:
             >>> d = FlatDict(a=[])
@@ -1177,28 +1328,27 @@ class FlatDict(dict, metaclass=DictMeta):
 
         return copy(self)
 
-    def __deepcopy__(self, memo: Mapping | None = None) -> Self:
-        # pylint: disable=C0103
-
+    def __deepcopy__(self, memo: MutableMapping | None = None) -> Self:
         if memo is None:
             memo = {}
         if id(self) in memo:
             return memo[id(self)]
 
-        ret = self.empty()
-        memo[id(self)] = ret  # type: ignore[index]
-        # Deepcopy instance attrs (internal attrs + setattr values), skip dual-storage mirrors.
-        ret.__dict__.update(deepcopy(self._instance_attrs(), memo))  # type: ignore[arg-type]
-        for k, v in self.items():
-            if isinstance(v, FlatDict):
-                ret[k] = v.deepcopy(memo=memo)
-            else:
-                ret[k] = deepcopy(v, memo)  # type: ignore[arg-type]
-        return ret
+        result = _new_flat_dict(type(self))
+        memo[id(self)] = result
+        attrs = object.__getattribute__(self, "__dict__")
+        object.__getattribute__(result, "__dict__").update(deepcopy(attrs, memo))  # type: ignore[arg-type]
+        for _, descriptor, value in _populated_slots(self):
+            descriptor.__set__(result, deepcopy(value, memo))  # type: ignore[arg-type]
+        for key, value in dict.items(self):
+            dict.__setitem__(result, deepcopy(key, memo), deepcopy(value, memo))  # type: ignore[arg-type]
+        return result
 
     def deepcopy(self, memo: Mapping | None = None) -> Self:  # pylint: disable=W0613
         r"""
-        Create a deep copy of `FlatDict`.
+        Recursively copy the mapping, instance attributes and slots using one memo.
+
+        Subclasses with additional construction requirements can implement `__deepcopy__`.
 
         **Alias**:
 
@@ -1609,7 +1759,7 @@ class FlatDict(dict, metaclass=DictMeta):
         """
 
         empty = self.empty(*args, **kwargs)
-        empty.__dict__.update(self._instance_attrs())
+        _inherit_instance_attrs(self, empty)
         return empty
 
     def all_keys(self) -> Generator:

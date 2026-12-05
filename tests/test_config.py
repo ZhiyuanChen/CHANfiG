@@ -23,9 +23,9 @@ from copy import copy, deepcopy
 from functools import partial
 from io import StringIO
 
-from pytest import raises
+from pytest import mark, raises
 
-from chanfig import Config, Variable
+from chanfig import Config, NestedDict, Variable
 
 
 class DataConfig(Config):
@@ -218,6 +218,104 @@ def test_copy():
     assert config.deepcopy() == deepcopy(config)
 
 
+@mark.parametrize("copier", [copy, lambda config: config.copy()])
+def test_copy_frozen_config_preserves_shared_values(copier):
+    original = Config(value=1, payload=[1], child={"value": 2}).freeze()
+    original.setattr("metadata", ["note"])
+
+    result = copier(original)
+
+    assert result is not original
+    assert result.value == 1
+    assert result.payload is original.payload
+    assert result.child is original.child
+    assert result.getattr("metadata") is original.getattr("metadata")
+    assert result.getattr("frozen") is True
+    with raises(ValueError):
+        result.value = 2
+    assert original.value == 1
+
+
+@mark.parametrize("copier", [deepcopy, lambda config: config.deepcopy(), lambda config: config.clone()])
+def test_deepcopy_frozen_config_preserves_aliases_and_cycles(copier):
+    shared = [1]
+    original = Config(convert_mapping=False)
+    original.a = original.b = shared
+    original.child = Config(value=2).freeze()
+    original.self = original
+    original.setattr("metadata", shared)
+    original.freeze(recursive=False)
+
+    result = copier(original)
+
+    assert result is not original
+    assert result.self is result
+    assert result.a is result.b is result.getattr("metadata")
+    assert result.a == [1]
+    assert result.a is not shared
+    assert result.child is not original.child
+    assert result.child.getattr("frozen") is True
+    assert result.getattr("frozen") is True
+    with raises(ValueError):
+        result.child.value = 3
+    assert original.child.value == 2
+
+
+def test_deepcopy_frozen_config_respects_supplied_memo():
+    shared = [1]
+    original = Config(convert_mapping=False)
+    original.a = original.b = shared
+    original.freeze()
+    replacement = [2]
+    result = original.deepcopy(memo={id(shared): replacement})
+    assert result.a is result.b is replacement
+    assert result.getattr("frozen") is True
+
+
+@mark.parametrize("copier", [copy, deepcopy])
+def test_copy_frozen_config_with_frozen_key(copier):
+    original = Config({"frozen": "data", "value": 1}).freeze()
+    result = copier(original)
+    assert result["frozen"] == "data"
+    assert result.getattr("frozen") is True
+    with raises(ValueError):
+        result.value = 2
+
+
+@mark.parametrize(
+    "operation",
+    [
+        lambda config: config.update({"value": 2}),
+        lambda config: config.__ior__({"value": 2}),
+        lambda config: config.popitem(),
+        lambda config: config.clear(),
+        lambda config: config.setdefault("new", 2),
+    ],
+)
+def test_frozen_config_rejects_dict_mutations(operation):
+    config = Config(value=1).freeze()
+    with raises(ValueError):
+        operation(config)
+    assert dict(config) == {"value": 1}
+    assert config.value == 1
+
+
+@mark.parametrize(
+    "operation",
+    [
+        lambda config: config.set("child.value", 2),
+        lambda config: config.delete("child.value"),
+        lambda config: config.pop("child.value"),
+    ],
+)
+def test_nested_mutation_respects_child_freeze(operation):
+    config = Config(child={"value": 1})
+    config.child.freeze()
+    with raises(ValueError):
+        operation(config)
+    assert config.child.value == 1
+
+
 def test_class_attribute():
     config = TestConfig()
     config.datas.a.name = "CIFAR100"
@@ -252,3 +350,106 @@ config_dict = ConfigDict()
 
 def test_affinty():
     assert id(config_dict.a) == id(config_dict.b.a) == id(config_dict.c.a) == id(config_dict.d.a)
+
+
+def test_get_local_key_uses_current_separator():
+    config = Config({"section": {"value": "nested"}})
+    config.update({"section.value": "literal"})
+    assert config["section.value"] == "nested"
+
+    config.setattr("separator", "/")
+    config[3] = "integer"
+    config.freeze()
+    assert config["section.value"] == "literal"
+    assert config["section/value"] == "nested"
+    assert config[3] == "integer"
+    assert config.get(4, "default") == "default"
+
+
+def test_get_local_key_keeps_subclass_lookup_hooks():
+    class Custom(Config):
+        def get(self, name, default=None, fallback=None):
+            if name == "virtual":
+                return "getter"
+            return super().get(name, default, fallback)
+
+        def __contains__(self, name):
+            return name != "hidden" and super().__contains__(name)
+
+    config = Custom(value=1)
+    config.update({"hidden": "stored"})
+    assert config["value"] == 1
+    assert config["virtual"] == "getter"
+    assert config.get("hidden", "default") == "default"
+    config.freeze()
+    with raises(KeyError):
+        config["hidden"]
+    assert dict.__getitem__(config, "hidden") == "stored"
+
+
+def test_frozen_path_lookup_keeps_default_and_fallback():
+    config = Config(leaf=3).freeze()
+    config.setattr("separator", "/")
+    assert config.get("missing/leaf", fallback=True) == 3
+    assert config.get("missing/leaf", "default", fallback=False) == "default"
+    with raises(KeyError):
+        config["missing"]
+    assert "missing" not in config
+
+
+def test_local_key_keeps_get_hook_in_config_mro():
+    class LocalLookup(NestedDict):
+        def get(self, name, default=None, fallback=None):
+            if name == "value":
+                return "mixin"
+            return super().get(name, default, fallback)
+
+    class Custom(Config, LocalLookup):
+        pass
+
+    config = Custom(value=1)
+    assert config["value"] == "mixin"
+    assert config.get("value") == "mixin"
+
+
+def test_frozen_nested_read_does_not_create_missing_value():
+    config = Config(child={"value": 1})
+    child = config.child.freeze()
+    with raises(KeyError):
+        config["child.missing"]
+    assert "missing" not in child
+
+
+def test_frozen_missing_does_not_call_default_factory():
+    calls = []
+    config = Config()
+    config.setattr("default_factory", lambda: calls.append(True))
+    config.freeze()
+    with raises(KeyError):
+        config.__missing__("missing")
+    assert calls == []
+    assert "missing" not in config
+
+
+@mark.parametrize("kind", [Config, NestedDict])
+def test_plain_lookup_preserves_values_matching_private_sentinels(kind):
+    from chanfig.flat_dict import _MISSING
+    from chanfig.nested_dict import _NOT_PLAIN
+
+    config = kind()
+    config["missing_sentinel"] = _MISSING
+    config["path_sentinel"] = _NOT_PLAIN
+    assert config["missing_sentinel"] is _MISSING
+    assert config["path_sentinel"] is _NOT_PLAIN
+
+
+@mark.parametrize("operation", [lambda c: c.set("value", 2), lambda c: c.delete("value"), lambda c: c.pop("value")])
+def test_frozen_decorator_uses_mutation_hook(operation):
+    class Guarded(Config):
+        def _check_mutable(self):
+            raise ValueError("custom guard")
+
+    config = Guarded()
+    dict.__setitem__(config, "value", 1)
+    with raises(ValueError, match="custom guard"):
+        operation(config)

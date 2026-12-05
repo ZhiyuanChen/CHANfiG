@@ -36,10 +36,19 @@ except ImportError:
         cached_property = property  # type: ignore[misc, assignment] # pylint: disable=C0103
 
 from .default_dict import DefaultDict
-from .flat_dict import _INTERNAL_ATTRS, FlatDict, _set_item, has_annotations, method_names
+from .flat_dict import _MISSING, FlatDict, _set_item, has_annotations
 from .io import PathStr
 from .utils import NULL, Null, apply, apply_, suggest_key
 from .variable import Variable
+
+_NOT_PLAIN = object()
+
+
+def _plain_lookup(obj: NestedDict, name: Any, separator: str) -> Any:
+    """Return a plain-key value or a sentinel for absence or the general path."""
+    if type(name) is str and separator not in name and type(obj).__contains__ is NestedDict.__contains__:
+        return dict.get(obj, name, _MISSING)
+    return _NOT_PLAIN
 
 
 class NestedDict(DefaultDict):  # pylint: disable=E1136
@@ -272,7 +281,7 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
 
         current: Any = self
         fallback_value: Any = Null
-        default_factory = self.getattr("default_factory", None) or self.empty
+        default_factory = (self.getattr("default_factory", None) or self.empty) if create_missing else None
         for part in parts[:-1]:
             if track_fallback and isinstance(current, Mapping) and leaf in current:
                 try:
@@ -287,6 +296,9 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
                     return current, leaf, part, fallback_value
                 current = current[part]
             elif create_missing and isinstance(current, Mapping) and part not in current:
+                assert default_factory is not None
+                if isinstance(current, FlatDict):
+                    current._check_mutable()
                 current = (
                     current.__missing__(part, default_factory())  # type: ignore[attr-defined]
                     if hasattr(current, "__missing__")
@@ -298,7 +310,7 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
                 except (KeyError, AttributeError, TypeError):
                     return current, leaf, part, fallback_value
 
-            if isinstance(current, NestedDict):
+            if create_missing and isinstance(current, NestedDict):
                 default_factory = current.__dict__.get("default_factory") or self.empty
         return current, leaf, Null, fallback_value
 
@@ -344,11 +356,18 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
             AttributeError: 'dict' object has no attribute 'f'
         """
 
-        if fallback is None:
-            fallback = self.getattr("fallback", False)
+        setting = self.getattr
+        separator = setting("separator", ".")
+        value = _plain_lookup(self, name, separator)
+        if value is not _NOT_PLAIN:
+            if value is not _MISSING or dict.__contains__(self, name):
+                return value
+            if default is not Null:
+                return default
+            return self.__missing__(name)
 
-        # Fast path: simple key (no separator) — skip _resolve_target entirely
-        separator = self.getattr("separator", ".")
+        if fallback is None:
+            fallback = setting("fallback", False)
         if not fallback and isinstance(name, str) and separator not in name:
             return FlatDict.get(self, name, default)
 
@@ -441,6 +460,8 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
         if missing_part is not Null:
             raise KeyError(missing_part) from None
 
+        if isinstance(target, FlatDict):
+            target._check_mutable()
         default_factory = self.getattr("default_factory", None) or self.empty
         if isinstance(target, NestedDict):
             default_factory = target.getattr("default_factory", None) or self.empty
@@ -516,10 +537,8 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
         if not isinstance(target, NestedDict):
             del target[key]
             return
+        target._check_mutable()
         dict.__delitem__(target, key)
-        # Dual-storage cleanup
-        if isinstance(key, str) and isinstance(target, FlatDict):
-            target.__dict__.pop(key, None)
 
     def pop(self, name: Any, default: Any = Null) -> Any:
         r"""
@@ -545,7 +564,8 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
         # Fast path: simple key (no separator)
         separator = self.getattr("separator", ".")
         if isinstance(name, str) and separator not in name:
-            return FlatDict.pop(self, name, *([default] if default is not Null else []))
+            key: Any = name
+            return dict.pop(self, key) if default is Null else dict.pop(self, key, default)
 
         target, key, missing_part, _ = NestedDict._resolve_target(self, name)
         if missing_part is not Null:
@@ -554,11 +574,9 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
             if default is not Null:
                 return default
             raise KeyError(key)
-        result = dict.pop(target, key)
-        # Dual-storage cleanup (only for FlatDict instances with __dict__)
-        if isinstance(target, FlatDict) and isinstance(key, str):
-            target.__dict__.pop(key, None)
-        return result
+        if isinstance(target, FlatDict):
+            target._check_mutable()
+        return dict.pop(target, key)
 
     def setdefault(  # type: ignore[override]  # pylint: disable=R0912,W0221
         self,
@@ -601,6 +619,8 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
         if isinstance(target, Mapping) and key in target:
             return target[key]
 
+        if isinstance(target, FlatDict):
+            target._check_mutable()
         default_factory = self.getattr("default_factory", None) or self.empty
         if isinstance(target, NestedDict):
             default_factory = target.getattr("default_factory", None) or self.empty
@@ -677,6 +697,8 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
     def _merge(this: Mapping, that: Iterable, overwrite: bool = True) -> Mapping:
         if not that:
             return this
+        if isinstance(this, FlatDict):
+            this._check_mutable()
         if isinstance(that, Mapping):
             that = that.items()
         is_nested = isinstance(this, NestedDict)
@@ -686,7 +708,6 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
                 separator = this.__dict__.get("separator", ".")
                 convert_mapping = this.__dict__.get("convert_mapping", False)
                 cls = this.__class__
-                cls_method_names = method_names(cls)
                 has_annos = has_annotations(cls)
             for key, value in that:
                 if key in this and isinstance(this[key], Mapping):
@@ -700,7 +721,7 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
                     if isinstance(getattr(this, key, None), FlatDict):
                         getattr(this, key).merge(value, overwrite=overwrite)
                     else:
-                        setattr(this, key, value)
+                        _set_item(this, key, value)
                 elif overwrite or key not in this:
                     # Inline fast path: simple string key with no separator and
                     # value not needing convert_mapping processing
@@ -724,8 +745,6 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
                             if anno is not None:
                                 value = honor_annotation(value, anno)
                         dict.__setitem__(this, key, value)  # type: ignore[index]
-                        if key not in _INTERNAL_ATTRS and key not in cls_method_names:
-                            object.__setattr__(this, key, value)
                     else:
                         _set_item(this, key, value)
         return this

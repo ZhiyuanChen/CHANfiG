@@ -26,7 +26,8 @@ from typing import Any
 
 from typing_extensions import Self
 
-from .nested_dict import NestedDict
+from .flat_dict import _MISSING
+from .nested_dict import _NOT_PLAIN, NestedDict, _plain_lookup
 from .parser import ConfigParser
 from .utils import NULL, Null
 
@@ -38,8 +39,7 @@ def frozen_check(func: Callable):
 
     @wraps(func)
     def decorator(self, *args: Any, **kwargs: Any):
-        if self.getattr("frozen", False):
-            raise ValueError("Attempting to alter a frozen config. Run config.defrost() to defrost first.")
+        self._check_mutable()
         return func(self, *args, **kwargs)
 
     return decorator
@@ -102,6 +102,10 @@ class Config(NestedDict):
     parser = None  # ConfigParser, Python 3.7 does not support forward reference
     frozen = False
     convert_mapping = True
+
+    def _check_mutable(self) -> None:
+        if self.getattr("frozen", False):
+            raise ValueError("Attempting to alter a frozen config. Run config.defrost() to defrost first.")
 
     def __init__(
         self,
@@ -491,13 +495,27 @@ class Config(NestedDict):
             KeyError: 'f.n'
         """
 
-        if self.getattr("default_factory", None) is None:  # did not call super().__init__() in sub-class
+        setting = self.getattr
+        if setting("default_factory", None) is None:  # subclass may not have called super().__init__()
             self.setattr("default_factory", Config)
-        if name in self or not self.getattr("frozen", False):
+        # A plain key only needs one lookup unless a subclass changes lookup rules.
+        cls = type(self)
+        if cls is Config or getattr(super().get, "__func__", None) is NestedDict.get:
+            value = _plain_lookup(self, name, setting("separator", "."))
+            if value is not _NOT_PLAIN:
+                if value is not _MISSING or dict.__contains__(self, name):
+                    return value
+                if default is not Null:
+                    return default
+                if not setting("frozen", False):
+                    return self.__missing__(name)
+                suggestion = self._suggest_key(name)
+                message = f"{name!r}. Did you mean '{suggestion}'?" if suggestion else name
+                raise KeyError(message)
+        if not setting("frozen", False) or name in self:
             return super().get(name, default, fallback)
-        # Frozen and missing — try fallback, then default, then raise.
         if fallback:
-            separator = self.getattr("separator", ".")
+            separator = setting("separator", ".")
             fallback_name = name.split(separator)[-1] if isinstance(name, str) else name
             if fallback_name in self:
                 return super().get(fallback_name, default, False)
