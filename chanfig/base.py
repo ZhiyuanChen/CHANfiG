@@ -23,6 +23,14 @@ from typing import Any
 
 
 class DictMeta(type(dict)):  # type: ignore[misc]
+    def __setattr__(cls, name: str, value: Any) -> None:
+        super().__setattr__(name, value)
+        _forget_attribute_names(cls)
+
+    def __delattr__(cls, name: str) -> None:
+        super().__delattr__(name)
+        _forget_attribute_names(cls)
+
     def __call__(cls, *args: Any, **kwargs: Any) -> Any:
         # if hasattr(cls, '__before_init__'):
         #     cls.__before_init__()
@@ -30,3 +38,11 @@ class DictMeta(type(dict)):  # type: ignore[misc]
         instance.__post_init__()
         instance.validate()
         return instance
+
+
+def _forget_attribute_names(cls: type) -> None:
+    # Subclasses inherit the attribute names of cls, so their caches are stale too.
+    if "_attribute_names_" in vars(cls):
+        type.__delattr__(cls, "_attribute_names_")
+    for subclass in type.__subclasses__(cls):
+        _forget_attribute_names(subclass)

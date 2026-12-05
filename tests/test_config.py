@@ -22,10 +22,11 @@ from __future__ import annotations
 from copy import copy, deepcopy
 from functools import partial
 from io import StringIO
+from pickle import dumps, loads
 
-from pytest import raises
+from pytest import mark, raises
 
-from chanfig import Config, Variable
+from chanfig import Config, NestedDict, Variable
 
 
 class DataConfig(Config):
@@ -218,6 +219,49 @@ def test_copy():
     assert config.deepcopy() == deepcopy(config)
 
 
+@mark.parametrize("copier", [copy, deepcopy, lambda config: loads(dumps(config))])
+def test_copy_frozen(copier):
+    config = Config({"frozen": "data", "value": 1, "child": {"value": 2}}).freeze()
+    result = copier(config)
+    assert result["frozen"] == "data"
+    assert result.getattr("frozen") is True
+    assert result.child.getattr("frozen") is True
+    with raises(ValueError):
+        result.value = 2
+    assert config.value == 1
+
+
+def test_deepcopy_memo():
+    shared = [1]
+    config = Config(convert_mapping=False)
+    config.a = config.b = shared
+    replacement = [2]
+    result = config.deepcopy(memo={id(shared): replacement})
+    assert result.a is result.b is replacement
+
+
+@mark.parametrize(
+    "operation",
+    [
+        lambda config: config.child.update({"value": 2}),
+        lambda config: config.child.__ior__({"value": 2}),
+        lambda config: config.child.popitem(),
+        lambda config: config.child.clear(),
+        lambda config: config.child.setdefault("new", 2),
+        lambda config: config.set("child.value", 2),
+        lambda config: config.merge({"child.value": 2}),
+        lambda config: config.delete("child.value"),
+        lambda config: config.pop("child.value"),
+    ],
+)
+def test_frozen_mutation(operation):
+    config = Config(child={"value": 1})
+    config.child.freeze()
+    with raises(ValueError):
+        operation(config)
+    assert config.dict() == {"child": {"value": 1}}
+
+
 def test_class_attribute():
     config = TestConfig()
     config.datas.a.name = "CIFAR100"
@@ -252,3 +296,45 @@ config_dict = ConfigDict()
 
 def test_affinty():
     assert id(config_dict.a) == id(config_dict.b.a) == id(config_dict.c.a) == id(config_dict.d.a)
+
+
+def test_get_frozen():
+    config = Config({"section": {"value": "nested"}, "leaf": 3})
+    config.update({"section.value": "literal"})
+    assert config["section.value"] == "nested"
+    config.setattr("separator", "/")
+    config.freeze()
+    assert config["section.value"] == "literal"
+    assert config["section/value"] == "nested"
+    assert config.get("missing/leaf", fallback=True) == 3
+    assert config.get("missing/leaf", "default") == "default"
+    with raises(KeyError):
+        config["section/missing"]
+    assert "missing" not in config.section
+
+
+def test_get_override():
+    class Lookup(NestedDict):
+        def get(self, name, default=None, fallback=None):
+            if name == "virtual":
+                return "getter"
+            return super().get(name, default, fallback)
+
+    class Custom(Config, Lookup):
+        pass
+
+    config = Custom(value=1)
+    assert config["value"] == 1
+    assert config["virtual"] == config.virtual == "getter"
+
+
+def test_child_metadata():
+    def factory():
+        child = Config()
+        child.setattr("child_label", "child")
+        return child
+
+    config = Config(default_factory=factory)
+    config.setattr("parent_label", "parent")
+    assert config.child.getattr("child_label") == "child"
+    assert config.child.getattr("parent_label") == "parent"

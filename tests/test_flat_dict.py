@@ -26,6 +26,7 @@ from builtins import PendingDeprecationWarning
 from copy import copy, deepcopy
 from io import StringIO
 from pathlib import Path
+from pickle import dumps, loads
 from typing import Dict, List, Literal, Optional, Tuple, Union
 
 import pytest
@@ -391,3 +392,95 @@ def test_anno_validate():
     anno_dict.mode = "invalid"
     with pytest.raises(TypeError, match="'mode' has invalid type"):
         anno_dict.validate()
+
+
+def test_attribute_is_item():
+    config = FlatDict(a=1)
+    assert "a" not in vars(config)
+    config.update(a=2)
+    assert config.a == config["a"] == 2
+    config |= {"a": 3}
+    assert config.a == config["a"] == 3
+    assert config.popitem() == ("a", 3)
+    with pytest.raises(AttributeError):
+        _ = config.a
+
+
+def test_class_attribute_priority():
+    class Custom(FlatDict):
+        label = "class label"
+
+        @property
+        def status(self):
+            return "property"
+
+    config = Custom(label="mapping label", status="mapping status", keys="mapping keys")
+    assert config.label == "mapping label"
+    assert config.status == "property"
+    assert config["status"] == "mapping status"
+    assert callable(config.keys)
+    assert config["keys"] == "mapping keys"
+    with pytest.raises(AttributeError):
+        config.keys = 1
+    del config["label"]
+    assert config.label == "class label"
+
+
+def test_class_change():
+    class Parent(FlatDict):
+        pass
+
+    class Child(Parent):
+        pass
+
+    config = Child(value=1)
+    assert config.value == 1
+    Parent.value = property(lambda self: self.getattr("stored", 2), lambda self, value: self.setattr("stored", value))
+    assert config.value == 2
+    config.value = 3
+    assert config.value == 3
+    assert config["value"] == 1
+    del Parent.value
+    assert config.value == 1
+
+
+def test_metadata():
+    config = FlatDict(items=1)
+    with pytest.warns(RuntimeWarning):
+        config.setattr("items", "metadata")
+    config.setattr("get", "getter")
+    assert list(config.items()) == [("items", 1)]
+    assert config.get("items") == 1
+    assert config.getattr("items") == "metadata"
+    assert config.popattr("get") == "getter"
+    assert callable(config.get)
+
+
+@pytest.mark.parametrize("copier", [copy, deepcopy, lambda obj: loads(dumps(obj))])
+def test_copy_state(copier):
+    shared = []
+    config = FlatDict(a=shared, b=shared)
+    config.setattr("meta", shared)
+    config.self = config
+    result = copier(config)
+    assert result.a is result.b is result.getattr("meta")
+    assert result.self is (config if copier is copy else result)
+    result.setattr("other", 1)
+    assert not config.hasattr("other")
+
+
+class StateHooks(FlatDict):
+    def __getstate__(self):
+        state = super().__getstate__().copy()
+        state["added"] = "getter"
+        return state
+
+    def __setstate__(self, state):
+        assert dict.get(self, "value") == 1
+        super().__setstate__(state)
+
+
+def test_pickle_state_hooks():
+    result = loads(dumps(StateHooks(value=1)))
+    assert result.value == 1
+    assert result.getattr("added") == "getter"

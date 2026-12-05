@@ -55,6 +55,12 @@ CHANfiG 的范式是：
 
 [`FlatDict`][chanfig.FlatDict]在三个方面对默认的`dict`做出改进。
 
+属性访问和下标访问读取同一份配置值。键与方法、描述符或内部设置同名时，用下标访问键。
+`dict(config)` 返回配置项。用 `config.setattr(name, value)` 和 `config.getattr(name)` 单独存取元数据。
+元数据可以与配置键或方法同名。
+浅复制和深复制保留已存状态，包括配置是否冻结。
+Pickle 先恢复配置项，再调用实例状态钩子。旧版 CHANfiG 的 pickle 格式不在兼容范围。
+
 #### 字典操作
 
 [`FlatDict`][chanfig.FlatDict]支持变量插值。

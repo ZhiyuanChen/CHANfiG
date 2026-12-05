@@ -60,6 +60,12 @@ We also introduce [`Variable`][chanfig.Variable] to allow sharing a value across
 
 [`FlatDict`][chanfig.FlatDict] improves the default [`dict`][dict] in 3 aspects.
 
+Attribute access reads the same configuration values as item access. Use brackets for keys that share a name with a
+method, descriptor, or internal setting. `dict(config)` exposes configuration entries. Use `config.setattr(name, value)`
+and `config.getattr(name)` for separate metadata. Metadata can share a name with a configuration key or method.
+Shallow and deep copies preserve the stored state, including whether a configuration is frozen.
+Pickle restores the mapping before calling the instance state hook. Pickles from older CHANfiG state formats are unsupported.
+
 #### Dict Operations
 
 [`FlatDict`][chanfig.FlatDict] supports variable interpolation.
