@@ -23,6 +23,7 @@ from copy import copy, deepcopy
 from functools import partial
 from io import StringIO
 from pickle import dumps, loads
+from typing import ClassVar
 
 from pytest import mark, raises
 
@@ -338,3 +339,72 @@ def test_child_metadata():
     config.setattr("parent_label", "parent")
     assert config.child.getattr("child_label") == "child"
     assert config.child.getattr("parent_label") == "parent"
+
+
+def test_class_var():
+    class Base(Config):
+        labels: ClassVar[list] = []
+        value: int = 1
+
+    class Child(Base):
+        count: int = 1
+
+    class Setting(Base):
+        value: ClassVar[str] = "2"
+
+    class Field(Setting):
+        value: int
+
+    assert Child().labels is Base.labels
+    assert Child().dict() == {"value": 1, "count": 1}
+    assert Setting().dict() == {}
+    assert Setting().value == "2"
+    assert Field().dict() == {"value": 2}
+
+
+def test_inherited_field():
+    class Base(Config):
+        data: DataConfig = DataConfig()
+
+    class Child(Base):
+        seed: int = 0
+
+    config = Child(data={"max_length": "32"})
+    assert isinstance(config.data, DataConfig)
+    assert config.data.max_length == 32
+    config.data = {"max_length": "64"}
+    assert config.data.max_length == 64
+    config.data.max_length = "invalid"
+    with raises(TypeError, match="max_length"):
+        Config(data=Variable(config.data))
+
+
+def test_field_order():
+    class Root(Config):
+        value: int
+
+    class Left(Root):
+        pass
+
+    class Right(Root):
+        value: str
+
+    class Child(Left, Right):
+        pass
+
+    class Override(Child):
+        value: float
+
+    assert Child(value=5).value == "5"
+    assert Override(value="3.5").value == 3.5
+
+
+def test_field_namespace():
+    class Base(Config):
+        ValueType = int
+        value: ValueType
+
+    class Child(Base):
+        ValueType = str
+
+    assert Child(value="5").value == 5

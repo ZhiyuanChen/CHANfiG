@@ -21,11 +21,11 @@ from __future__ import annotations
 
 import sys
 from argparse import ArgumentTypeError
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple, Union
 
 import pytest
 
-from chanfig import Config, ConfigParser
+from chanfig import Config, ConfigParser, Variable
 
 
 class TestConfig(Config):
@@ -273,10 +273,55 @@ def test_parse_list_annotation_values():
 
         numbers: List[int]
 
-    config = ListConfig()
+    class ChildConfig(ListConfig):
+        pass
+
+    config = ChildConfig()
     config.parse_config(["--numbers", "1", "2"])
     assert config.numbers == [1, 2]
     assert all(isinstance(v, int) for v in config.numbers)
+
+
+class Inherited(Config):
+    number: Any = 1
+    unspecified: Any = None
+    numbers: list = [0]
+    anything: List[Any] = [0]
+    union: Union[int, List[int]] = [1]
+    count: int = Variable(1, help="Number of attempts")
+
+
+@pytest.mark.parametrize(
+    "args, field, expected",
+    [
+        (["--number", "002"], "number", 2),
+        (["--unspecified", "002"], "unspecified", "002"),
+        (["--numbers", "2", "3"], "numbers", [2, 3]),
+        (["--anything", "2", "3"], "anything", ["2", "3"]),
+        (["--union", "2"], "union", 2),
+        (["--count", "2"], "count", 2),
+    ],
+)
+def test_parse_inherited(args, field, expected):
+    class Child(Inherited):
+        pass
+
+    config = Child().parse_config(args)
+    assert config[field] == expected
+    assert "Number of attempts" in config.getattr("parser").format_help()
+
+
+@pytest.mark.parametrize(
+    "field, expected", [("missing", ["2", "beta"]), ("nested", ["2", "beta"]), ("mixed", ("2", "beta"))]
+)
+def test_parse_mixed_defaults(field, expected):
+    class Options(Config):
+        missing: list = [None]
+        nested: list = [[1]]
+        mixed: tuple = (1, "alpha")
+
+    config = Options().parse_config([f"--{field}", "2", "beta"])
+    assert config[field] == expected
 
 
 def test_parse_list_from_default_preserves_flat_shape():

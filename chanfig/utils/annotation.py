@@ -38,6 +38,14 @@ GLOBAL_NS = {k: v for k, v in typing_extensions.__dict__.items() if not k.starts
 PY310_PLUS = sys.version_info >= (3, 10)
 
 
+def _get_declared_class_annotations(cls: type) -> dict | None:
+    # Older Python versions can inherit __annotations__ through attribute lookup.
+    # Modern lookup also evaluates deferred annotations when needed.
+    if PY310_PLUS:
+        return getattr(cls, "__annotations__", None)
+    return vars(cls).get("__annotations__")
+
+
 # flake8: noqa
 @no_type_check
 def get_annotations(  # pylint: disable=all
@@ -64,8 +72,8 @@ def get_annotations(  # pylint: disable=all
         empty dict.  (Functions and methods always have an
         annotations dict; classes, modules, and other types of
         callables may not.)
-      * Ignores inherited annotations on classes.  If a class
-        doesn't have its own annotations dict, returns an empty dict.
+      * For classes and instances, reads only annotations declared directly
+        on the corresponding class.  Returns an empty dict if there are none.
       * All accesses to object members and dict values are done
         using `getattr()` and `dict.get()` for safety.
       * Always, always, always returns a freshly-created dict.
@@ -98,7 +106,7 @@ def get_annotations(  # pylint: disable=all
     """
     if isinstance(obj, type):
         # class
-        annos = getattr(obj, "__annotations__", None)
+        annos = _get_declared_class_annotations(obj)
         obj_globalns = None
         module_name = getattr(obj, "__module__", None)
         if module_name:
@@ -123,7 +131,7 @@ def get_annotations(  # pylint: disable=all
         unwrap = obj
     else:
         # obj
-        annos = getattr(type(obj), "__annotations__", None)
+        annos = _get_declared_class_annotations(type(obj))
         obj_globalns = None
         module_name = getattr(obj, "__module__", None)
         if module_name:

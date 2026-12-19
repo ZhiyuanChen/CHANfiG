@@ -36,8 +36,9 @@ try:
 except ImportError:
     NoneType = type(None)  # type: ignore[misc, assignment]
 
+from .flat_dict import class_annotations
 from .nested_dict import NestedDict
-from .utils import Null, get_cached_annotations, parse_bool, suggest_key
+from .utils import Null, parse_bool, suggest_key
 from .variable import Variable
 
 if TYPE_CHECKING:
@@ -418,13 +419,15 @@ class ConfigParser(ArgumentParser):  # pylint: disable=C0115
         return tokens
 
     def add_config_arguments(self, config: Config):
-        for key, dtype in get_cached_annotations(config).items():
-            self.add_config_argument(key, dtype=dtype)
-        for key, value in config.all_items():
+        values = dict(config.all_items())
+        for key, dtype in class_annotations(type(config)).items():
+            self.add_config_argument(key, values.pop(key, None), dtype=dtype)
+        for key, value in values.items():
             self.add_config_argument(key, value)
 
     def add_config_argument(self, key, value: Any | None = None, dtype: type | None = None):
-        if dtype is None:
+        infer_type_from_default = dtype is None or dtype is Any
+        if infer_type_from_default:
             if isinstance(value, Variable):
                 dtype = value._type or value.dtype  # pylint: disable=W0212
             elif isinstance(value, Field):
@@ -442,7 +445,9 @@ class ConfigParser(ArgumentParser):  # pylint: disable=C0115
                 help = value._help  # pylint: disable=W0212
             elif isinstance(value, Field):
                 help = value.metadata.get("help")
-            container_meta = self._infer_container_argument(dtype, value)
+            container_meta = self._infer_container_argument(
+                dtype, value, infer_type_from_default=infer_type_from_default
+            )
             if container_meta is not None:
                 nargs = container_meta.get("nargs", "+")
                 action = self.add_argument(
@@ -454,24 +459,26 @@ class ConfigParser(ArgumentParser):  # pylint: disable=C0115
                 )
                 self._container_actions[key] = container_meta
                 return action
-            if dtype is None or not isclass(dtype):
+            if dtype is Any or not isclass(dtype):
                 return self.add_argument(name, help=help, dest=key)
             if issubclass(dtype, bool):
                 return self.add_argument(name, type=parse_bool, help=help, dest=key)
             return self.add_argument(name, type=dtype, help=help, dest=key)
 
-    def _infer_container_argument(self, dtype: Any, value: Any | None = None) -> dict[str, Any] | None:
+    def _infer_container_argument(
+        self, dtype: Any, value: Any | None = None, *, infer_type_from_default: bool = True
+    ) -> dict[str, Any] | None:
         """
         Determine if the argument represents a container (list/tuple/set/dict) and
         provide parsing metadata when applicable.
         """
 
-        def first_type(iterable):
-            try:
-                item = next(iter(iterable))
-            except Exception:
-                return None
-            return type(item)
+        def infer_scalar_type(iterable):
+            items = iter(iterable)
+            scalar_type = type(next(items, None))
+            if scalar_type in (str, bool, int, float, complex) and all(type(item) is scalar_type for item in items):
+                return scalar_type
+            return None
 
         origin = get_origin(dtype) or dtype
         args = get_args(dtype)
@@ -494,36 +501,28 @@ class ConfigParser(ArgumentParser):  # pylint: disable=C0115
             container_type = dtype
 
         if container_type is None:
-            # Try to infer from value when dtype is unavailable
+            if not infer_type_from_default:
+                return None
             if isinstance(value, (list, tuple, set)):
                 container_type = type(value)
-                item_type = first_type(value)
             elif isinstance(value, dict):
                 container_type = dict
-                key_type = first_type(value.keys())
-                value_type = first_type(value.values())
-        else:
-            if item_type is None and isinstance(value, (list, tuple, set)):
-                item_type = first_type(value)
-            if container_type is dict and isinstance(value, dict):
-                if key_type is None:
-                    key_type = first_type(value.keys())
-                if value_type is None:
-                    value_type = first_type(value.values())
+            else:
+                return None
 
-        if container_type is None:
-            return None
+        if item_type is None and tuple_item_types is None and isinstance(value, (list, tuple, set)):
+            item_type = infer_scalar_type(value)
+        elif container_type is dict and isinstance(value, dict):
+            if key_type is None:
+                key_type = infer_scalar_type(value.keys())
+            if value_type is None:
+                value_type = infer_scalar_type(value.values())
 
         def build_item_parser(expected_type):
-            if expected_type is None:
-                return self.identity
-            if expected_type in (bool,):
+            if expected_type is bool:
                 return parse_bool
-            if isclass(expected_type):
+            if expected_type is not Any and isclass(expected_type):
                 return expected_type
-            origin_type = get_origin(expected_type)
-            if origin_type in (list, tuple, set, dict):
-                return self.identity
             return self.identity
 
         nargs = "+"

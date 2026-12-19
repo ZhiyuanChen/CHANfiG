@@ -103,6 +103,17 @@ def test_get_annotations_without_annotations():
     assert result == {}
 
 
+def test_get_annotations_inherited():
+    class Base:
+        value: int
+
+    class Child(Base):
+        pass
+
+    assert get_annotations(Child) == {}
+    assert get_annotations(Child()) == {}
+
+
 def test_get_annotations_invalid_annotations():
     class InvalidAnnotations:
         __annotations__ = "not_a_dict"

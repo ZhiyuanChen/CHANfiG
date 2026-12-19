@@ -36,9 +36,9 @@ except ImportError:
         cached_property = property  # type: ignore[misc, assignment] # pylint: disable=C0103
 
 from .default_dict import DefaultDict
-from .flat_dict import _MISSING, FlatDict, _set_item, has_annotations
+from .flat_dict import _MISSING, FlatDict, _set_item, class_annotations
 from .io import PathStr
-from .utils import NULL, Null, apply, apply_, suggest_key
+from .utils import NULL, Null, apply, apply_, honor_annotation, suggest_key
 from .variable import Variable
 
 _NOT_PLAIN = object()
@@ -707,8 +707,7 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
             if is_nested:
                 separator = this.__dict__.get("separator", ".")
                 convert_mapping = this.__dict__.get("convert_mapping", False)
-                cls = this.__class__
-                has_annos = has_annotations(cls)
+                annotations = class_annotations(type(this))
             for key, value in that:
                 if key in this and isinstance(this[key], Mapping):
                     if isinstance(value, Mapping):
@@ -737,13 +736,9 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
                             if isinstance(existing, Variable):
                                 existing.set(value)
                                 continue
-                        if has_annos:
-                            from .utils import get_cached_annotations, honor_annotation
-
-                            annos = get_cached_annotations(this, copy=False)
-                            anno = annos.get(key)
-                            if anno is not None:
-                                value = honor_annotation(value, anno)
+                        anno = annotations.get(key)
+                        if anno is not None:
+                            value = honor_annotation(value, anno)
                         dict.__setitem__(this, key, value)  # type: ignore[index]
                     else:
                         _set_item(this, key, value)
