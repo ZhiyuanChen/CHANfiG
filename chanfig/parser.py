@@ -620,7 +620,8 @@ class ConfigParser(ArgumentParser):  # pylint: disable=C0115
             path = parsed[default_config]
             warn(
                 f"{self.__class__.__name__} has 'default_config={path}' specified, "
-                "its values will override values in Config"
+                "its values will override values in Config",
+                stacklevel=2,
             )
             return NestedDict.load(path).merge(parsed)
         message = f"{self.__class__.__name__} has default_config set to {default_config}, but it is not found in args."
@@ -676,4 +677,5 @@ class StoreAction(_StoreAction):  # pylint: disable=R0903
             warn(
                 f"Default value for argument {self.dest} is set to {self.default}, "
                 "Default value defined in argument will be overwritten by default value defined in Config",
+                stacklevel=2,
             )

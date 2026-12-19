@@ -52,6 +52,7 @@ def configclass(cls: Any = None):
         "All chanfig classes will copy variable identified in `__annotations__` by default."
         "This decorator is equivalent to inheriting from `Config`.",
         PendingDeprecationWarning,
+        stacklevel=2,
     )
 
     def decorator(cls: Type[Any]):

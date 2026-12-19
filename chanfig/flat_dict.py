@@ -601,6 +601,7 @@ class FlatDict(dict, metaclass=DictMeta):
                 f"{name} already exists in {self.__class__.__name__}.\n"
                 f"Users must call `{self.__class__.__name__}.getattr()` to retrieve conflicting attribute value.",
                 RuntimeWarning,
+                stacklevel=2,
             )
         _put_metadata(self, name, value)
 
@@ -980,6 +981,7 @@ class FlatDict(dict, metaclass=DictMeta):
                 warn(
                     "merge file is deprecated and maybe removed in a future release. Use `merge_from_file` instead.",
                     PendingDeprecationWarning,
+                    stacklevel=2,
                 )
             self._merge(self, other, overwrite=overwrite)
         elif len(args) > 1:
