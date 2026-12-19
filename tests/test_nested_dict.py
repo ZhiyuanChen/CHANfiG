@@ -19,9 +19,12 @@
 
 from __future__ import annotations
 
+from operator import setitem
+from typing import Dict
+
 import pytest
 
-from chanfig import NestedDict, Variable
+from chanfig import Config, NestedDict, Variable
 
 
 def build_dict_test():
@@ -78,7 +81,11 @@ def test_merge():
     assert d.merge(n).dict() == {"a": 1, "b": 2, "c": {"d": {"e": 4, "f": 5}, "e": 6}, "d": 0}
     d = NestedDict()
     d.c = {"b": {"d": 3, "e": {"f": 4}}}
-    assert d.merge(m).dict() == {"c": {"b": {"d": 3, "e": {"f": 4}}, "d": {"f": 5}}, "b": {"c": 3, "d": 5}, "d": 0}
+    assert d.merge(m).dict() == {
+        "c": {"b": {"d": 3, "e": {"f": 4}}, "d": {"e": 4, "f": 5}},
+        "b": {"c": 3, "d": 5},
+        "d": 0,
+    }
     d = NestedDict()
     assert d.merge(a={1: 1}, b={2: 2}, c={3: 3}).dict() == {"a": {1: 1}, "b": {2: 2}, "c": {3: 3}}
     assert d.merge(d.clone()).dict() == {"a": {1: 1}, "b": {2: 2}, "c": {3: 3}}
@@ -87,6 +94,83 @@ def test_merge():
     assert d.merge(NestedDict({"a.b.c.d": 5, "a.b.c.h": 6}), overwrite=False).dict() == {
         "a": {"b": {"c": {"d": 3, "e": {"f": 4}, "h": 6}}}
     }
+
+
+class Typed(Config):
+    data: Dict[int, Dict[str, int]]
+
+
+@pytest.mark.parametrize("overwrite, expected", [(True, 5), (False, 1)])
+@pytest.mark.parametrize("separator", [".", "/"])
+def test_merge_mapping_field(overwrite, expected, separator):
+    config = Typed(data={"1": {"updated": "1"}})
+    config.setattr("separator", separator)
+    data, entry = config.data, config.data[1]
+    config.merge(
+        [
+            (separator.join(("data", "1", "updated")), "3"),
+            ("data", {"1": {"updated": "4", "literal.key": "6"}}),
+            (separator.join(("data", "1")), {"updated": "5", "added": "7"}),
+            (separator.join(("data", "2", "added")), "8"),
+        ],
+        overwrite=overwrite,
+    )
+    assert config.data is data
+    assert data[1] is entry
+    assert data == {1: {"updated": expected, "literal.key": 6, "added": 7}, 2: {"added": 8}}
+    config.validate()
+
+
+class Sub(Config):
+    sub: Dict[str, int]
+
+
+class Inherited(Sub):
+    pass
+
+
+@pytest.mark.parametrize("cls, key", [(Sub, "sub.z"), (Inherited, "sub.z"), (Typed, "data.01.z")])
+@pytest.mark.parametrize("write", [setitem, lambda config, key, value: config.merge({key: value})])
+def test_dotted_mapping_field(cls, key, write):
+    config = cls()
+    write(config, key, "5")
+    assert config[key] == 5
+    config.validate()
+
+
+def test_dotted_property():
+    class Section(Config):
+        data: Dict[int, int]
+
+    class Settings(Config):
+        @property
+        def alias(self):
+            return self.section
+
+    config = Settings(section=Section(data={1: 1}))
+    config.merge({"alias.data.01": "2"})
+    config["alias.data.02"] = "3"
+    assert config.section.data == {1: 2, 2: 3}
+    config.validate()
+
+
+def test_merge_config_field():
+    class Settings(Config):
+        class Section(Config):
+            updated: int = 1
+            untouched: int = 2
+
+        data: Dict[str, Section]
+
+    config = Settings(data={"section": {"updated": "3", "untouched": "4"}})
+    section = config.data["section"]
+    config.merge(data={"section": {"updated": "5"}})
+    assert config.data["section"] is section
+    assert section.dict() == {"updated": 5, "untouched": 4}
+    section.freeze()
+    with pytest.raises(ValueError, match="frozen"):
+        config.merge({"data.section.updated": "6"})
+    assert section.updated == 5
 
 
 def test_dropnull():

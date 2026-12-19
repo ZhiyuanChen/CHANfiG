@@ -25,7 +25,7 @@ from functools import wraps
 from os import PathLike
 from typing import Any
 
-from typing_extensions import Self
+from typing_extensions import Self, get_args, get_origin
 
 try:
     from functools import cached_property  # pylint: disable=C0412
@@ -49,6 +49,29 @@ def _plain_lookup(obj: NestedDict, name: Any, separator: str) -> Any:
     if type(name) is str and separator not in name and type(obj).__contains__ is NestedDict.__contains__:
         return dict.get(obj, name, _MISSING)
     return _NOT_PLAIN
+
+
+def _mapping_types(annotation: Any) -> tuple[Any, Any] | None:
+    if annotation is not Any:
+        origin = get_origin(annotation)
+        if isinstance(origin, type) and issubclass(origin, Mapping):
+            args = get_args(annotation)
+            if len(args) == 2:
+                return args
+    return None
+
+
+def _honor_key(key: Any, annotation: Any) -> Any:
+    key_type = (_mapping_types(annotation) or (Any, Any))[0]
+    return key if key_type is Any else honor_annotation(key, key_type)
+
+
+def _field_type(container: Any, annotation: Any, key: Any) -> Any:
+    """Return the declared type of `key` in `container`, whose own declared type is `annotation`."""
+    value_type = (_mapping_types(annotation) or (Any, Any))[1]
+    if isinstance(container, FlatDict):
+        return class_annotations(type(container)).get(key, value_type)
+    return value_type
 
 
 class NestedDict(DefaultDict):  # pylint: disable=E1136
@@ -274,26 +297,34 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
         resolve_properties: bool = False,
         track_fallback: bool = False,
         strict_existing: bool = False,
-    ) -> tuple[Any, Any, Any, Any]:
+    ) -> tuple[Any, Any, Any, Any, Any]:
+        """Return the target mapping, its key, the missing part, the fallback value and the target's declared type."""
         parts, leaf = NestedDict._split_path(self, name)
         if not parts or len(parts) <= 1:
-            return self, leaf, Null, Null
+            return self, leaf, Null, Null, Any
 
         current: Any = self
+        annotation: Any = Any
         fallback_value: Any = Null
         default_factory = (self.getattr("default_factory", None) or self.empty) if create_missing else None
         for part in parts[:-1]:
+            part = _honor_key(part, annotation)
             if track_fallback and isinstance(current, Mapping) and leaf in current:
                 try:
                     fallback_value = current.get(leaf)
                 except Exception:  # pragma: no cover - defensive
                     fallback_value = current[leaf]
 
-            if resolve_properties and isinstance(getattr(current.__class__, part, None), (property, cached_property)):
+            field_type = _field_type(current, annotation, part)
+            if (
+                resolve_properties
+                and isinstance(part, str)
+                and isinstance(getattr(current.__class__, part, None), (property, cached_property))
+            ):
                 current = getattr(current, part)
             elif strict_existing:
                 if not isinstance(current, Mapping) or part not in current:
-                    return current, leaf, part, fallback_value
+                    return current, leaf, part, fallback_value, annotation
                 current = current[part]
             elif create_missing and isinstance(current, Mapping) and part not in current:
                 assert default_factory is not None
@@ -302,17 +333,18 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
                 current = (
                     current.__missing__(part, default_factory())  # type: ignore[attr-defined]
                     if hasattr(current, "__missing__")
-                    else default_factory()
+                    else current.setdefault(part, default_factory())  # type: ignore[attr-defined]
                 )
             else:
                 try:
                     current = current[part]
                 except (KeyError, AttributeError, TypeError):
-                    return current, leaf, part, fallback_value
+                    return current, leaf, part, fallback_value, annotation
+            annotation = field_type
 
             if create_missing and isinstance(current, NestedDict):
                 default_factory = current.__dict__.get("default_factory") or self.empty
-        return current, leaf, Null, fallback_value
+        return current, _honor_key(leaf, annotation), Null, fallback_value, annotation
 
     def get(self, name: Any, default: Any = None, fallback: bool | None = None) -> Any:
         r"""
@@ -371,7 +403,7 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
         if not fallback and isinstance(name, str) and separator not in name:
             return FlatDict.get(self, name, default)
 
-        target, key, missing_part, fallback_value = NestedDict._resolve_target(self, name, track_fallback=fallback)
+        target, key, missing_part, fallback_value, _ = NestedDict._resolve_target(self, name, track_fallback=fallback)
         if missing_part is not Null:
             if fallback and fallback_value is not Null:
                 return fallback_value
@@ -454,7 +486,7 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
         ):
             return FlatDict.set(self, name, value)
 
-        target, key, missing_part, _ = NestedDict._resolve_target(
+        target, key, missing_part, _, annotation = NestedDict._resolve_target(
             self, name, create_missing=True, resolve_properties=True
         )
         if missing_part is not Null:
@@ -482,6 +514,9 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
                 value = tuple(default_factory(v) if isinstance(v, Mapping) else v for v in value)
             if isinstance(value, set):
                 value = {default_factory(v) if isinstance(v, Mapping) else v for v in list(value)}
+        field_type = _field_type(target, annotation, key)
+        if field_type is not Any:
+            value = honor_annotation(value, field_type)
         if isinstance(target, NestedDict):
             FlatDict.set(target, key, value)
         elif isinstance(target, dict):
@@ -530,7 +565,7 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
         if isinstance(name, str) and separator not in name:
             return FlatDict.delete(self, name)
 
-        target, key, missing_part, _ = NestedDict._resolve_target(self, name, strict_existing=True)
+        target, key, missing_part, _, _ = NestedDict._resolve_target(self, name, strict_existing=True)
         if missing_part is not Null:
             raise KeyError(missing_part) from None
 
@@ -567,7 +602,7 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
             key: Any = name
             return dict.pop(self, key) if default is Null else dict.pop(self, key, default)
 
-        target, key, missing_part, _ = NestedDict._resolve_target(self, name)
+        target, key, missing_part, _, _ = NestedDict._resolve_target(self, name)
         if missing_part is not Null:
             raise KeyError(missing_part) from None
         if not isinstance(target, dict) or key not in target:
@@ -608,7 +643,7 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
         separator = self.getattr("separator", ".")
         if convert_mapping is None:
             convert_mapping = self.getattr("convert_mapping", False)
-        target, key, missing_part, _ = NestedDict._resolve_target(
+        target, key, missing_part, _, _ = NestedDict._resolve_target(
             self, name, create_missing=True, resolve_properties=True
         )
         if missing_part is not Null:
@@ -694,13 +729,16 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
         return super().sort(key=key, reverse=reverse)
 
     @staticmethod
-    def _merge(this: Mapping, that: Iterable, overwrite: bool = True) -> Mapping:
+    def _merge(this: Mapping, that: Iterable, overwrite: bool = True, annotation: Any = Any) -> Mapping:
+        """Merge into existing mappings and carry their declared types to individual entries."""
         if not that:
             return this
         if isinstance(this, FlatDict):
             this._check_mutable()
         if isinstance(that, Mapping):
             that = that.items()
+        key_type, value_type = _mapping_types(annotation) or (Any, Any)
+        annotations = {}
         is_nested = isinstance(this, NestedDict)
         with this.converting() if is_nested else nullcontext():  # type: ignore[attr-defined]
             # Pre-compute per-merge constants to avoid repeated lookups
@@ -709,11 +747,24 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
                 convert_mapping = this.__dict__.get("convert_mapping", False)
                 annotations = class_annotations(type(this))
             for key, value in that:
-                if key in this and isinstance(this[key], Mapping):
+                if key_type is not Any:
+                    key = honor_annotation(key, key_type)
+                existing = this[key] if key in this else _MISSING
+                if isinstance(existing, Mapping):
                     if isinstance(value, Mapping):
-                        NestedDict._merge(this[key], value, overwrite)
+                        field_type = annotations.get(key, value_type)
+                        if is_nested and isinstance(key, str) and separator in key:
+                            target, leaf, _, _, target_type = NestedDict._resolve_target(
+                                this, key  # type: ignore[arg-type]
+                            )
+                            field_type = _field_type(target, target_type, leaf)
+                        # Converting a partial Config here would also add its defaults.
+                        NestedDict._merge(existing, value, overwrite, field_type)
                     elif overwrite:
+                        if value_type is not Any and key not in annotations:
+                            value = honor_annotation(value, value_type)
                         _set_item(this, key, value)
+                    continue
                 elif isinstance(key, str) and isinstance(
                     getattr(this.__class__, key, None), (property, cached_property)
                 ):
@@ -721,27 +772,28 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
                         getattr(this, key).merge(value, overwrite=overwrite)
                     else:
                         _set_item(this, key, value)
-                elif overwrite or key not in this:
-                    # Inline fast path: simple string key with no separator and
-                    # value not needing convert_mapping processing
-                    if (
-                        is_nested
-                        and isinstance(key, str)
-                        and separator not in key
-                        and (not convert_mapping or not isinstance(value, (Mapping, list, tuple, set)))
-                    ):
-                        # Inline FlatDict.set to avoid 3-level function call chain
-                        if dict.__contains__(this, key):
-                            existing: Any = dict.__getitem__(this, key)  # type: ignore[index]
-                            if isinstance(existing, Variable):
-                                existing.set(value)
-                                continue
-                        anno = annotations.get(key)
-                        if anno is not None:
-                            value = honor_annotation(value, anno)
-                        dict.__setitem__(this, key, value)  # type: ignore[index]
-                    else:
-                        _set_item(this, key, value)
+                    continue
+                elif not overwrite and existing is not _MISSING:
+                    continue
+                # Inline FlatDict.set for simple keys and values that don't need mapping conversion.
+                if (
+                    is_nested
+                    and isinstance(key, str)
+                    and separator not in key
+                    and (not convert_mapping or not isinstance(value, (Mapping, list, tuple, set)))
+                ):
+                    existing = dict.get(this, key, _MISSING)  # type: ignore[call-overload]
+                    if isinstance(existing, Variable):
+                        existing.set(value)
+                        continue
+                    field_type = annotations.get(key, value_type)
+                    if field_type is not Any:
+                        value = honor_annotation(value, field_type)
+                    dict.__setitem__(this, key, value)  # type: ignore[index]
+                else:
+                    if value_type is not Any and key not in annotations:
+                        value = honor_annotation(value, value_type)
+                    _set_item(this, key, value)
         return this
 
     def intersect(self, other: Mapping | Iterable | PathStr, recursive: bool = True) -> Self:  # pylint: disable=W0221
@@ -857,7 +909,7 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
         if isinstance(name, str) and separator not in name:
             return dict.__contains__(self, name)
 
-        target, key, missing_part, _ = NestedDict._resolve_target(self, name, strict_existing=True)
+        target, key, missing_part, _, _ = NestedDict._resolve_target(self, name, strict_existing=True)
         if missing_part is not Null:
             return False
         try:
