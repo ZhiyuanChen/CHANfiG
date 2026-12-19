@@ -11,7 +11,7 @@ jobs:
           cache: "pip"
       - uses: pre-commit/action@v3.0.1
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: test
     strategy:
       matrix:
