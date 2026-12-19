@@ -21,11 +21,11 @@ from __future__ import annotations
 
 import sys
 from argparse import ArgumentTypeError
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple, Union
 
 import pytest
 
-from chanfig import Config, ConfigParser
+from chanfig import Config, ConfigParser, Variable
 
 
 class TestConfig(Config):
@@ -273,10 +273,75 @@ def test_parse_list_annotation_values():
 
         numbers: List[int]
 
-    config = ListConfig()
+    class ChildConfig(ListConfig):
+        pass
+
+    config = ChildConfig()
     config.parse_config(["--numbers", "1", "2"])
     assert config.numbers == [1, 2]
     assert all(isinstance(v, int) for v in config.numbers)
+
+
+def test_parse_inherited_any_uses_default_type():
+    class BaseConfig(Config):
+        number: Any = 1
+        unspecified: Any = None
+
+    class ChildConfig(BaseConfig):
+        pass
+
+    config = ChildConfig().parse_config(["--number", "002", "--unspecified", "002"])
+    assert config.number == 2
+    assert config.unspecified == "002"
+
+
+def test_parse_inherited_list_uses_default_to_infer_item_type():
+    class BaseConfig(Config):
+        numbers: list = [0]
+        unspecified: List[Any] = [0]
+
+    class ChildConfig(BaseConfig):
+        pass
+
+    config = ChildConfig().parse_config(["--numbers", "2", "3", "--unspecified", "2", "3"])
+    assert config.numbers == [2, 3]
+    assert config.unspecified == ["2", "3"]
+
+
+@pytest.mark.parametrize(
+    "field, expected", [("missing", ["2", "beta"]), ("nested", ["2", "beta"]), ("mixed", ("2", "beta"))]
+)
+def test_parse_ambiguous_container_defaults(field, expected):
+    class Options(Config):
+        missing: list = [None]
+        nested: list = [[1]]
+        mixed: tuple = (1, "alpha")
+
+    config = Options().parse_config([f"--{field}", "2", "beta"])
+    assert config[field] == expected
+
+
+def test_parse_inherited_annotation_uses_variable_help():
+    class BaseConfig(Config):
+        count: int = Variable(1, help="Number of attempts")
+
+    class ChildConfig(BaseConfig):
+        pass
+
+    config = ChildConfig().parse_config(["--count", "2"])
+    assert config["count"] == 2
+    assert "Number of attempts" in config.getattr("parser").format_help()
+
+
+def test_parse_explicit_union_with_list_default_accepts_scalar():
+    class BaseConfig(Config):
+        numbers: Union[int, List[int]] = [1]
+
+    class ChildConfig(BaseConfig):
+        pass
+
+    config = ChildConfig().parse_config(["--numbers", "2"])
+    assert config.numbers == 2
 
 
 def test_parse_list_from_default_preserves_flat_shape():

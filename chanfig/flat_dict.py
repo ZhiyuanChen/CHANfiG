@@ -33,12 +33,12 @@ from json import loads as json_loads
 from os import PathLike
 from os.path import splitext
 from types import MemberDescriptorType
-from typing import IO, Any
+from typing import IO, Any, ClassVar
 from warnings import warn
 from weakref import ref
 
 from lazy_imports import try_import
-from typing_extensions import Self
+from typing_extensions import Self, get_origin
 from yaml import dump as yaml_dump
 from yaml import load as yaml_load
 
@@ -186,16 +186,19 @@ def method_names(cls: type) -> Container[str]:
     return result
 
 
-def has_annotations(cls: type) -> bool:
-    """Return True if cls or any base class has annotations.
-
-    Computed once per class and stored as ``cls._has_annotations_``.
-    """
-    result = cls.__dict__.get("_has_annotations_")
-    if result is not None:
-        return result
-    result = any(get_cached_annotations(klass, copy=False) for klass in cls.__mro__)
-    type.__setattr__(cls, "_has_annotations_", result)
+def class_annotations(cls: type) -> dict[str, Any]:
+    """Resolve instance field types in MRO order and in their declaring namespaces."""
+    result = cls.__dict__.get("_class_annotations_")
+    if result is None:
+        annotations: dict[str, Any] = {}
+        for base in reversed(cls.__mro__):
+            annotations.update(get_cached_annotations(base, copy=False))
+        result = {
+            name: annotation
+            for name, annotation in annotations.items()
+            if annotation is not ClassVar and get_origin(annotation) is not ClassVar
+        }
+        type.__setattr__(cls, "_class_annotations_", result)
     return result
 
 
@@ -207,12 +210,14 @@ def class_defaults(cls: type) -> dict[str, Any]:
     result = cls.__dict__.get("class_defaults_")
     if result is not None:
         return result
+    fields = class_annotations(cls)
     defaults: dict[str, Any] = {}
-    for klass in cls.__mro__:
-        annos = get_cached_annotations(klass, copy=False)
-        for k in annos:
-            if k not in defaults and k in klass.__dict__:
-                defaults[k] = klass.__dict__[k]
+    if fields:
+        for klass in cls.__mro__:
+            annos = get_cached_annotations(klass, copy=False)
+            for k in annos:
+                if k in fields and k not in defaults and k in klass.__dict__:
+                    defaults[k] = klass.__dict__[k]
     type.__setattr__(cls, "class_defaults_", defaults)
     return defaults
 
@@ -479,11 +484,9 @@ class FlatDict(dict, metaclass=DictMeta):
                 existing.set(value)
                 return
 
-        if has_annotations(self.__class__):
-            annotations = get_cached_annotations(self, copy=False)
-            anno = annotations.get(name, Any)
-            if anno is not Any:
-                value = honor_annotation(value, anno)
+        annotation = class_annotations(type(self)).get(name, Any)
+        if annotation is not Any:
+            value = honor_annotation(value, annotation)
 
         dict.__setitem__(self, name, value)
 
@@ -597,10 +600,9 @@ class FlatDict(dict, metaclass=DictMeta):
         if isinstance(obj, FlatDict):
             if not obj:
                 return
-            has_annos = has_annotations(obj.__class__)
-            annos = get_cached_annotations(obj, copy=False) if has_annos else None
+            annos = class_annotations(obj.__class__)
             for name, value in obj.items():
-                if annos and name in annos and not conform_annotation(value, annos[name]):
+                if name in annos and not conform_annotation(value, annos[name]):
                     raise TypeError(f"'{name}' has invalid type. Value {value!r} is not of type {annos[name]!r}.")
                 if isinstance(value, Variable):
                     try:
@@ -655,9 +657,11 @@ class FlatDict(dict, metaclass=DictMeta):
             return metadata[name]
         if name != _METADATA_ATTR and name in attrs:
             return attrs[name]
-        for cls in type(self).__mro__:
-            annos = get_cached_annotations(cls, copy=False)
-            if name in cls.__dict__ and name not in annos:
+        owner = type(self)
+        for cls in owner.__mro__:
+            if name in cls.__dict__ and (
+                name not in get_cached_annotations(cls, copy=False) or name not in class_annotations(owner)
+            ):
                 return cls.__dict__[name]
         if default is not Null:
             return default
@@ -696,6 +700,7 @@ class FlatDict(dict, metaclass=DictMeta):
                 f"{name} already exists in {self.__class__.__name__}.\n"
                 f"Users must call `{self.__class__.__name__}.getattr()` to retrieve conflicting attribute value.",
                 RuntimeWarning,
+                stacklevel=2,
             )
         _put_metadata(self, name, value)
 
@@ -1075,6 +1080,7 @@ class FlatDict(dict, metaclass=DictMeta):
                 warn(
                     "merge file is deprecated and maybe removed in a future release. Use `merge_from_file` instead.",
                     PendingDeprecationWarning,
+                    stacklevel=2,
                 )
             self._merge(self, other, overwrite=overwrite)
         elif len(args) > 1:

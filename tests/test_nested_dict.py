@@ -19,9 +19,11 @@
 
 from __future__ import annotations
 
+from typing import Dict
+
 import pytest
 
-from chanfig import NestedDict, Variable
+from chanfig import Config, NestedDict, Variable
 
 
 def build_dict_test():
@@ -87,6 +89,188 @@ def test_merge():
     assert d.merge(NestedDict({"a.b.c.d": 5, "a.b.c.h": 6}), overwrite=False).dict() == {
         "a": {"b": {"c": {"d": 3, "e": {"f": 4}, "h": 6}}}
     }
+
+
+@pytest.mark.parametrize("overwrite, expected", [(True, 2), (False, 1)])
+def test_merge_inherited_mapping_annotation(overwrite, expected):
+    class Base(Config):
+        data: Dict[int, Dict[str, int]]
+
+    class Child(Base):
+        pass
+
+    config = Child(data={"1": {"updated": "1", "untouched": "3"}})
+    data = config.data
+    entry = data[1]
+
+    config.merge(data={"1": {"updated": "2", "added": "4"}, "2": {"added": "5"}}, overwrite=overwrite)
+
+    assert config.data is data
+    assert data[1] is entry
+    assert data == {1: {"updated": expected, "untouched": 3, "added": 4}, 2: {"added": 5}}
+    config.validate()
+
+
+@pytest.mark.parametrize("overwrite, expected", [(True, 5), (False, 1)])
+@pytest.mark.parametrize("separator", [".", "/"])
+def test_merge_dotted_inherited_mapping_annotation(overwrite, expected, separator):
+    class Base(Config):
+        data: Dict[int, Dict[str, int]]
+
+    class Child(Base):
+        pass
+
+    config = Child(data={"1": {"updated": "1"}})
+    config.setattr("separator", separator)
+    data = config.data
+    entry = data[1]
+    config.merge(
+        [
+            (separator.join(("data", "1", "updated")), "3"),
+            ("data", {"1": {"updated": "4", "literal.key": "6"}}),
+            (separator.join(("data", "1")), {"updated": "5", "added": "7"}),
+            (separator.join(("data", "2", "added")), "8"),
+        ],
+        overwrite=overwrite,
+    )
+
+    assert config.data is data
+    assert data[1] is entry
+    assert data == {1: {"updated": expected, "literal.key": 6, "added": 7}, 2: {"added": 8}}
+    config.validate()
+
+
+def test_merge_dotted_missing_mapping_field():
+    class Base(Config):
+        data: Dict[str, int]
+
+    class Child(Base):
+        pass
+
+    config = Child().merge({"data.added": "2"})
+    assert config.data == {"added": 2}
+    config.validate()
+
+
+@pytest.mark.parametrize("frozen_owner", ["group", "section"])
+def test_merge_dotted_mapping_checks_owner_mutability(frozen_owner):
+    class Section(Config):
+        data: Dict[str, int]
+
+    section = Section(data={"updated": 1})
+    config = Config(group=Config(section=section))
+    patch = {"group.section.data.updated": "2"}
+
+    config.merge(patch)
+    assert section.data == {"updated": 2}
+    owner = config.group if frozen_owner == "group" else section
+    owner.freeze(recursive=False)
+    with pytest.raises(ValueError, match="frozen"):
+        config.merge(patch)
+
+
+@pytest.mark.parametrize("overwrite, expected", [(True, 2), (False, 1)])
+def test_merge_dotted_property_uses_target_mapping_annotation(overwrite, expected):
+    reads = []
+
+    class Section(Config):
+        data: Dict[int, int]
+
+    class Settings(Config):
+        @property
+        def alias(self):
+            reads.append("alias")
+            return self.section
+
+    config = Settings(section=Section(data={1: 1}))
+    data = config.section.data
+    config.merge({"alias.data.01": "2", "alias.data.02": "3"}, overwrite=overwrite)
+
+    assert reads == ["alias", "alias"]
+    assert config.section.data is data
+    assert data == {1: expected, 2: 3}
+    config.validate()
+
+    config.section.freeze()
+    with pytest.raises(ValueError, match="frozen"):
+        config.merge({"alias.data.02": "4"})
+    assert reads == ["alias", "alias", "alias"]
+    assert data == {1: expected, 2: 3}
+
+
+@pytest.mark.parametrize("wrapped", [False, True])
+def test_merge_dotted_property_aliases_declared_mapping(wrapped):
+    class Settings(Config):
+        data: Dict[str, int]
+
+        @property
+        def alias(self):
+            return self.data
+
+    settings = Settings(data={"updated": 1})
+    config = Config(section=Variable(settings)) if wrapped else settings
+    key = "section.alias.updated" if wrapped else "alias.updated"
+    data = settings.data
+    config.merge({key: "2"})
+
+    assert settings.data is data
+    assert data == {"updated": 2}
+    config.validate()
+
+
+def test_merge_untyped_dotted_property_calls_getter_once():
+    calls = []
+
+    class Settings(Config):
+        @property
+        def alias(self):
+            calls.append("alias")
+            return self.section
+
+        def set(self, name, value, convert_mapping=None):
+            if name == "alias.updated":
+                calls.append("set")
+                value += 1
+            return super().set(name, value, convert_mapping)
+
+    config = Settings(section={"updated": 1})
+    config.merge({"alias.updated": 2}, overwrite=False)
+
+    assert calls == ["set", "alias"]
+    assert config.section.updated == 3
+
+
+def test_merge_boolean_mapping():
+    class Base(Config):
+        enabled: bool = False
+        flags: Dict[str, bool] = {}
+
+    class Child(Base):
+        pass
+
+    config = Child().merge(flags={"cache": "false", "log": "0", "run": "${enabled}", "save": "yes"}).boot()
+    assert config.flags == {"cache": False, "log": False, "run": False, "save": True}
+
+
+def test_merge_annotated_mapping_with_config_children():
+    class Settings(Config):
+        class Section(Config):
+            updated: int = 1
+            untouched: int = 2
+
+        data: Dict[str, Section]
+
+    config = Settings(data={"section": {"updated": "3", "untouched": "4"}})
+    section = config.data["section"]
+
+    config.merge(data={"section": {"updated": "5"}})
+
+    assert config.data["section"] is section
+    assert section.dict() == {"updated": 5, "untouched": 4}
+    section.freeze()
+    with pytest.raises(ValueError, match="frozen"):
+        config.merge(data={"section": {"updated": "6"}})
+    assert section.updated == 5
 
 
 def test_dropnull():

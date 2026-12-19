@@ -22,6 +22,7 @@ from __future__ import annotations
 from copy import copy, deepcopy
 from functools import partial
 from io import StringIO
+from typing import ClassVar
 
 from pytest import mark, raises
 
@@ -453,3 +454,100 @@ def test_frozen_decorator_uses_mutation_hook(operation):
     dict.__setitem__(config, "value", 1)
     with raises(ValueError, match="custom guard"):
         operation(config)
+
+
+class TestInheritedFields:
+    def test_class_variables_are_shared_and_excluded_from_fields(self):
+        class Base(Config):
+            labels: ClassVar[list] = []
+            marker: ClassVar = 42
+
+        class Child(Base):
+            count: int = 1
+
+        config = Child()
+        assert config.labels is Base.labels
+        assert config.getattr("labels") is Base.labels
+        assert config.marker == 42
+        assert config.dict() == {"count": 1}
+
+    def test_class_variable_can_override_an_inherited_field(self):
+        class Base(Config):
+            value: int = 1
+
+        class ClassSetting(Base):
+            value: ClassVar[str] = "2"
+
+        class FieldAgain(ClassSetting):
+            value: int
+
+        assert Base().dict() == {"value": 1}
+        assert ClassSetting().dict() == {}
+        assert ClassSetting().value == "2"
+        assert FieldAgain().dict() == {"value": 2}
+
+    def test_nested_mapping(self):
+        class Base(Config):
+            data: DataConfig = DataConfig()
+
+        class Child(Base):
+            seed: int = 0
+
+        config = Child(data={"max_length": "32"})
+        assert isinstance(config.data, DataConfig)
+        assert config.data.max_length == 32
+        config.data = {"max_length": "64"}
+        assert isinstance(config.data, DataConfig)
+        assert config.data.max_length == 64
+
+    def test_wrapped_field_validation(self):
+        class Child(DataConfig):
+            pass
+
+        child = Child()
+        child.max_length = "invalid"
+        with raises(TypeError, match="max_length"):
+            Config(data=Variable(child))
+
+    def test_override_order(self):
+        class Left(Config):
+            value: int
+
+        class Right(Config):
+            value: str
+
+        class Child(Left, Right):
+            pass
+
+        class Override(Child):
+            value: float
+
+        assert Child(value="3").value == 3
+        assert Override(value="3.5").value == 3.5
+        with raises(TypeError, match="value"):
+            Child(value="invalid")
+
+    def test_diamond_prefers_first_class_that_declares_field(self):
+        class Root(Config):
+            value: int
+
+        class Left(Root):
+            pass
+
+        class Right(Root):
+            value: str
+
+        class Diamond(Left, Right):
+            marker: int = 0
+
+        assert Diamond(value=5).value == "5"
+
+    def test_inherited_field_uses_declaring_namespace(self):
+        class Base(Config):
+            ValueType = int
+            value: ValueType
+
+        class Child(Base):
+            ValueType = str
+
+        assert Child(value="5").value == 5

@@ -19,13 +19,16 @@
 
 from __future__ import annotations
 
+from collections import deque
 from collections.abc import Callable, Generator, Iterable, Mapping
 from contextlib import contextmanager, nullcontext, suppress
-from functools import wraps
+from contextvars import ContextVar
+from dataclasses import dataclass
+from functools import partial, wraps
 from os import PathLike
 from typing import Any
 
-from typing_extensions import Self
+from typing_extensions import Self, get_args, get_origin
 
 try:
     from functools import cached_property  # pylint: disable=C0412
@@ -36,12 +39,22 @@ except ImportError:
         cached_property = property  # type: ignore[misc, assignment] # pylint: disable=C0103
 
 from .default_dict import DefaultDict
-from .flat_dict import _MISSING, FlatDict, _set_item, has_annotations
+from .flat_dict import _MISSING, FlatDict, _set_item, class_annotations
 from .io import PathStr
-from .utils import NULL, Null, apply, apply_, suggest_key
+from .utils import NULL, Null, apply, apply_, honor_annotation, suggest_key
 from .variable import Variable
 
 _NOT_PLAIN = object()
+
+
+@dataclass
+class _DottedMerge:
+    target: Mapping | None
+    key: str
+    overwrite: bool
+
+
+_DOTTED_MERGE: ContextVar[_DottedMerge | None] = ContextVar("_DOTTED_MERGE", default=None)
 
 
 def _plain_lookup(obj: NestedDict, name: Any, separator: str) -> Any:
@@ -49,6 +62,110 @@ def _plain_lookup(obj: NestedDict, name: Any, separator: str) -> Any:
     if type(name) is str and separator not in name and type(obj).__contains__ is NestedDict.__contains__:
         return dict.get(obj, name, _MISSING)
     return _NOT_PLAIN
+
+
+def _mapping_types(annotation: Any) -> tuple[Any, Any] | None:
+    if annotation is not Any:
+        origin = get_origin(annotation)
+        if isinstance(origin, type) and issubclass(origin, Mapping):
+            args = get_args(annotation)
+            if len(args) == 2:
+                return args
+    return None
+
+
+def _mapping_annotation_for_alias(owner: FlatDict, child: Mapping) -> Any:
+    """Find the annotation if the alias returns a mapping stored in a declared field."""
+    annotation = Any
+    mapping_types = None
+    for name, candidate in class_annotations(type(owner)).items():
+        if dict.get(owner, name, _MISSING) is not child:
+            continue
+        candidate_types = _mapping_types(candidate)
+        if candidate_types is None:
+            continue
+        if mapping_types is not None and mapping_types != candidate_types:
+            return Any
+        annotation, mapping_types = candidate, candidate_types
+    return annotation
+
+
+def _merge_annotated_path(
+    current: Mapping,
+    path: list[str],
+    value: Any,
+    overwrite: bool,
+    property_values: dict[tuple[int, str], deque[Any]] | None = None,
+) -> bool | None:
+    """Merge a typed path, or return None to defer property resolution to the setter."""
+    root = current
+    owner_id = id(current)
+    owners: list[FlatDict] = []
+    annotation: Any = Any
+    mapping_types = None
+    typed_path = False
+    for index, part in enumerate(path[:-1]):
+        key_type, value_type = mapping_types or (Any, Any)
+        key = honor_annotation(part, key_type) if key_type is not Any else part
+        field_type = value_type
+        if isinstance(current, FlatDict):
+            field_type = class_annotations(type(current)).get(key, value_type)
+        field_mapping_types = _mapping_types(field_type)
+        typed_path = typed_path or field_mapping_types is not None
+        if isinstance(key, str) and isinstance(getattr(type(current), key, None), (property, cached_property)):
+            if property_values is None:
+                return None
+            child = getattr(current, key)
+            property_values.setdefault((owner_id, key), deque()).append(child)
+            if (
+                field_mapping_types is None
+                and isinstance(current, FlatDict)
+                and not isinstance(current, Variable)
+                and isinstance(child, Mapping)
+            ):
+                field_type = _mapping_annotation_for_alias(current, child)
+                field_mapping_types = _mapping_types(field_type)
+                typed_path = typed_path or field_mapping_types is not None
+        elif key in current:
+            child = current[key]
+        elif typed_path:
+            start = index + 1
+            for remaining in reversed(path[start:]):
+                value = {remaining: value}
+            leaf = part
+            break
+        else:
+            return False
+        owner_id = id(child)
+        if isinstance(child, Variable) and child.wrap_type:
+            if property_values is None:
+                return None
+            child = child.value
+        if not isinstance(child, Mapping):
+            return False
+        current, annotation, mapping_types = child, field_type, field_mapping_types
+        if isinstance(current, FlatDict) and current is not root:
+            owners.append(current)
+    else:
+        if not typed_path:
+            return False
+        leaf = path[-1]
+    for owner in owners:
+        if owner is not current:
+            owner._check_mutable()
+    NestedDict._merge(current, ((leaf, value),), overwrite, annotation)
+    return True
+
+
+def _set_dotted_merge_item(obj: Mapping, key: str, value: Any, *, overwrite: bool) -> None:
+    # Keep subclass setters in the call chain before resolving any descriptors.
+    merge = _DottedMerge(obj, key, overwrite)
+    token = _DOTTED_MERGE.set(merge)
+    try:
+        _set_item(obj, key, value)
+    finally:
+        merge.target = None
+        _DOTTED_MERGE.reset(token)
 
 
 class NestedDict(DefaultDict):  # pylint: disable=E1136
@@ -274,6 +391,7 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
         resolve_properties: bool = False,
         track_fallback: bool = False,
         strict_existing: bool = False,
+        property_values: dict[tuple[int, str], deque[Any]] | None = None,
     ) -> tuple[Any, Any, Any, Any]:
         parts, leaf = NestedDict._split_path(self, name)
         if not parts or len(parts) <= 1:
@@ -290,7 +408,8 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
                     fallback_value = current[leaf]
 
             if resolve_properties and isinstance(getattr(current.__class__, part, None), (property, cached_property)):
-                current = getattr(current, part)
+                resolved = property_values.get((id(current), part)) if property_values is not None else None
+                current = resolved.popleft() if resolved else getattr(current, part)
             elif strict_existing:
                 if not isinstance(current, Mapping) or part not in current:
                     return current, leaf, part, fallback_value
@@ -454,8 +573,14 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
         ):
             return FlatDict.set(self, name, value)
 
+        property_values: dict[tuple[int, str], deque[Any]] | None = None
+        merge = _DOTTED_MERGE.get()
+        if merge is not None and merge.target is self and merge.key == name:
+            property_values = {}
+            if _merge_annotated_path(self, merge.key.split(separator), value, merge.overwrite, property_values):
+                return
         target, key, missing_part, _ = NestedDict._resolve_target(
-            self, name, create_missing=True, resolve_properties=True
+            self, name, create_missing=True, resolve_properties=True, property_values=property_values
         )
         if missing_part is not Null:
             raise KeyError(missing_part) from None
@@ -694,59 +819,72 @@ class NestedDict(DefaultDict):  # pylint: disable=E1136
         return super().sort(key=key, reverse=reverse)
 
     @staticmethod
-    def _merge(this: Mapping, that: Iterable, overwrite: bool = True) -> Mapping:
+    def _merge(this: Mapping, that: Iterable, overwrite: bool = True, annotation: Any = Any) -> Mapping:
+        """Merge into existing mappings and carry their declared types to individual entries."""
         if not that:
             return this
         if isinstance(this, FlatDict):
             this._check_mutable()
         if isinstance(that, Mapping):
             that = that.items()
+        key_type, value_type = _mapping_types(annotation) or (Any, Any)
+        annotations = {}
         is_nested = isinstance(this, NestedDict)
         with this.converting() if is_nested else nullcontext():  # type: ignore[attr-defined]
             # Pre-compute per-merge constants to avoid repeated lookups
             if is_nested:
                 separator = this.__dict__.get("separator", ".")
                 convert_mapping = this.__dict__.get("convert_mapping", False)
-                cls = this.__class__
-                has_annos = has_annotations(cls)
+                annotations = class_annotations(type(this))
             for key, value in that:
-                if key in this and isinstance(this[key], Mapping):
+                if key_type is not Any:
+                    key = honor_annotation(key, key_type)
+                set_item = _set_item
+                if is_nested and isinstance(key, str) and separator in key:
+                    merged = _merge_annotated_path(this, key.split(separator), value, overwrite)
+                    if merged:
+                        continue
+                    if merged is None:
+                        set_item = partial(_set_dotted_merge_item, overwrite=overwrite)
+                existing = this[key] if key in this else _MISSING
+                if isinstance(existing, Mapping):
                     if isinstance(value, Mapping):
-                        NestedDict._merge(this[key], value, overwrite)
+                        # Converting a partial Config here would also add its defaults.
+                        NestedDict._merge(existing, value, overwrite, annotations.get(key, value_type))
                     elif overwrite:
-                        _set_item(this, key, value)
+                        if value_type is not Any and key not in annotations:
+                            value = honor_annotation(value, value_type)
+                        set_item(this, key, value)
+                    continue
                 elif isinstance(key, str) and isinstance(
                     getattr(this.__class__, key, None), (property, cached_property)
                 ):
                     if isinstance(getattr(this, key, None), FlatDict):
                         getattr(this, key).merge(value, overwrite=overwrite)
                     else:
-                        _set_item(this, key, value)
-                elif overwrite or key not in this:
-                    # Inline fast path: simple string key with no separator and
-                    # value not needing convert_mapping processing
-                    if (
-                        is_nested
-                        and isinstance(key, str)
-                        and separator not in key
-                        and (not convert_mapping or not isinstance(value, (Mapping, list, tuple, set)))
-                    ):
-                        # Inline FlatDict.set to avoid 3-level function call chain
-                        if dict.__contains__(this, key):
-                            existing: Any = dict.__getitem__(this, key)  # type: ignore[index]
-                            if isinstance(existing, Variable):
-                                existing.set(value)
-                                continue
-                        if has_annos:
-                            from .utils import get_cached_annotations, honor_annotation
-
-                            annos = get_cached_annotations(this, copy=False)
-                            anno = annos.get(key)
-                            if anno is not None:
-                                value = honor_annotation(value, anno)
-                        dict.__setitem__(this, key, value)  # type: ignore[index]
-                    else:
-                        _set_item(this, key, value)
+                        set_item(this, key, value)
+                    continue
+                elif not overwrite and existing is not _MISSING:
+                    continue
+                # Inline FlatDict.set for simple keys and values that don't need mapping conversion.
+                if (
+                    is_nested
+                    and isinstance(key, str)
+                    and separator not in key
+                    and (not convert_mapping or not isinstance(value, (Mapping, list, tuple, set)))
+                ):
+                    existing = dict.get(this, key, _MISSING)  # type: ignore[call-overload]
+                    if isinstance(existing, Variable):
+                        existing.set(value)
+                        continue
+                    field_type = annotations.get(key, value_type)
+                    if field_type is not Any:
+                        value = honor_annotation(value, field_type)
+                    dict.__setitem__(this, key, value)  # type: ignore[index]
+                else:
+                    if value_type is not Any and key not in annotations:
+                        value = honor_annotation(value, value_type)
+                    set_item(this, key, value)
         return this
 
     def intersect(self, other: Mapping | Iterable | PathStr, recursive: bool = True) -> Self:  # pylint: disable=W0221
