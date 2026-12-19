@@ -29,6 +29,8 @@ from typing import Any, Literal, Union, no_type_check
 import typing_extensions
 from typing_extensions import get_args, get_origin
 
+from .functional import parse_bool
+
 try:  # python 3.10+
     from types import UnionType  # type: ignore[attr-defined] # pylint: disable=C0412
 except ImportError:
@@ -238,6 +240,8 @@ def honor_annotation(data: Any, annotation: type) -> Any:
         42
         >>> honor_annotation(42, str)
         '42'
+        >>> honor_annotation("false", bool)
+        False
         >>> honor_annotation("name", Union[int, str])
         'name'
         >>> honor_annotation(123, Union[int, str])
@@ -265,7 +269,7 @@ def honor_annotation(data: Any, annotation: type) -> Any:
             for t in arg_types:
                 if t is not type(None):
                     with suppress(ValueError, TypeError):
-                        return t(data)
+                        return _cast_scalar(data, t)
             return data
         if origin_type is not None and arg_types:
             if issubclass(origin_type, tuple) and len(arg_types) == len(data):
@@ -299,7 +303,7 @@ def honor_annotation(data: Any, annotation: type) -> Any:
             return data
         if isinstance(annotation, type) and not isinstance(data, annotation):
             with suppress(ValueError, TypeError):
-                return annotation(data)
+                return _cast_scalar(data, annotation)
             return data
     return data
 
@@ -349,3 +353,9 @@ def conform_annotation(data: Any, annotation: type) -> bool:
         return isinstance(data, annotation)
     except TypeError:
         return False
+
+
+def _cast_scalar(data: Any, annotation: type) -> Any:
+    if annotation is bool and isinstance(data, str):
+        return parse_bool(data)
+    return annotation(data)

@@ -176,6 +176,12 @@ def test_honor_annotation_basic_types():
     assert honor_annotation("not_an_int", int) == "not_an_int"
 
 
+@pytest.mark.parametrize("data, expected", [("false", False), ("0", False), ("yes", True), ("True", True)])
+def test_honor_annotation_bool_strings(data, expected):
+    assert honor_annotation(data, bool) is expected
+    assert honor_annotation({"flag": data}, Dict[str, bool]) == {"flag": expected}
+
+
 def test_honor_annotation_union_types():
     assert honor_annotation("name", Union[int, str]) == "name"
     assert honor_annotation(123, Union[int, str]) == 123
