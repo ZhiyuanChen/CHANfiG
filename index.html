@@ -45,7 +45,7 @@
         <link rel="alternate" type="application/rss+xml" title="RSS feed of updated content" href="feed_rss_updated.xml">
       
       <link rel="icon" href="assets/images/logo.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -53,10 +53,10 @@
       
     
     
-      <link rel="stylesheet" href="assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -92,7 +92,7 @@
     
       <link rel="stylesheet" href="assets/css/extra.css">
     
-    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
   
@@ -101,7 +101,7 @@
   
   
 
-<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-GBDSEJ5FND"),document.addEventListener("DOMContentLoaded",(function(){document.forms.search&&document.forms.search.query.addEventListener("blur",(function(){this.value&&e("event","search",{search_term:this.value})}));document$.subscribe((function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",(function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)})),t.hidden=!1})),location$.subscribe((function(t){e("config","G-GBDSEJ5FND",{page_path:t.pathname})}))}));var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-GBDSEJ5FND",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-GBDSEJ5FND"),document.addEventListener("DOMContentLoaded",function(){document.forms.search&&document.forms.search.query.addEventListener("blur",function(){this.value&&e("event","search",{search_term:this.value})});document$.subscribe(function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)}),t.hidden=!1}),location$.subscribe(function(t){e("config","G-GBDSEJ5FND",{page_path:t.pathname})})});var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-GBDSEJ5FND",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
   
     <script>if("undefined"!=typeof __md_analytics){var consent=__md_get("__consent");consent&&consent.analytics&&__md_analytics()}</script>
   
@@ -1233,10 +1233,15 @@ Even worse, if the dict is nested like a config, member access could be somethin
 <p>Although there have been some other works that achieve a similar functionality of attribute-style access to dict members.
 Their Config object either uses a separate dict to store information from attribute-style access (EasyDict), which may lead to inconsistency between attribute-style access and dict-style access;
 or reuse the existing <code>__dict__</code> and redirect dict-style access (ml_collections), which may result in confliction between attributes and members of Config.</p>
-<p>To overcome the aforementioned limitations, we inherit the Python built-in <a class="autorefs autorefs-external" href="https://docs.python.org/3/library/stdtypes.html#dict"><code>dict</code></a> to create <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;chanfig.FlatDict&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict"><code>FlatDict</code></a>, <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;chanfig.DefaultDict&lt;/span&gt;" href="default_dict/#chanfig.DefaultDict"><code>DefaultDict</code></a>, <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;chanfig.NestedDict&lt;/span&gt;" href="nested_dict/#chanfig.NestedDict"><code>NestedDict</code></a>, <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;chanfig.Config&lt;/span&gt;" href="config/#chanfig.Config"><code>Config</code></a>, and <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;Registry&lt;/span&gt;" href="registry/#chanfig.registry.Registry"><code>Registry</code></a>.
+<p>To overcome the aforementioned limitations, we inherit the Python built-in <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict"><code>dict</code></a> to create <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;chanfig.FlatDict&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict"><code>FlatDict</code></a>, <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;chanfig.DefaultDict&lt;/span&gt;" href="default_dict/#chanfig.DefaultDict"><code>DefaultDict</code></a>, <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;chanfig.NestedDict&lt;/span&gt;" href="nested_dict/#chanfig.NestedDict"><code>NestedDict</code></a>, <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;chanfig.Config&lt;/span&gt;" href="config/#chanfig.Config"><code>Config</code></a>, and <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;Registry&lt;/span&gt;" href="registry/#chanfig.registry.Registry"><code>Registry</code></a>.
 We also introduce <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;chanfig.Variable&lt;/span&gt;" href="variable/#chanfig.Variable"><code>Variable</code></a> to allow sharing a value across multiple places, and <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;chanfig.ConfigParser&lt;/span&gt;" href="parser/#chanfig.ConfigParser"><code>ConfigParser</code></a> to parse command line arguments.</p>
 <h3 id="flatdict">FlatDict<a class="headerlink" href="#flatdict" title="Permanent link">&para;</a></h3>
-<p><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;chanfig.FlatDict&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict"><code>FlatDict</code></a> improves the default <a class="autorefs autorefs-external" href="https://docs.python.org/3/library/stdtypes.html#dict"><code>dict</code></a> in 3 aspects.</p>
+<p><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;chanfig.FlatDict&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict"><code>FlatDict</code></a> improves the default <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict"><code>dict</code></a> in 3 aspects.</p>
+<p>Attribute access reads the same configuration values as item access. Use brackets for keys that share a name with a
+method, descriptor, or internal setting. <code>dict(config)</code> exposes configuration entries. Use <code>config.setattr(name, value)</code>
+and <code>config.getattr(name)</code> for separate metadata. Metadata can share a name with a configuration key or method.
+Shallow and deep copies preserve the stored state, including whether a configuration is frozen.
+Pickle restores the mapping before calling the instance state hook. Pickles from older CHANfiG state formats are unsupported.</p>
 <h4 id="dict-operations">Dict Operations<a class="headerlink" href="#dict-operations" title="Permanent link">&para;</a></h4>
 <p><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;chanfig.FlatDict&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict"><code>FlatDict</code></a> supports variable interpolation.
 Set a member&rsquo;s value to another member&rsquo;s name wrapped in <code>${}</code>, then call <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;interpolate&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict.interpolate"><code>interpolate</code></a> method. The value of this member will be automatically replaced with the value of another member.</p>
@@ -1249,17 +1254,17 @@ Set a member&rsquo;s value to another member&rsquo;s name wrapped in <code>${}</
 <span class="normal"><a href="#__codelineno-0-6">6</a></span>
 <span class="normal"><a href="#__codelineno-0-7">7</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">chanfig</span><span class="w"> </span><span class="kn">import</span> <span class="n">FlatDict</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2"></a>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3"></a><span class="n">config</span> <span class="o">=</span> <span class="n">FlatDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="s2">&quot;$</span><span class="si">{a}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="s2">&quot;$</span><span class="si">{a}</span><span class="s2"> * 2&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">interpolate</span><span class="p">()</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4"></a><span class="k">assert</span> <span class="n">config</span><span class="o">.</span><span class="n">dict</span><span class="p">()[</span><span class="s2">&quot;c&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;$</span><span class="si">{a}</span><span class="s2"> * 2&quot;</span>          <span class="c1"># placeholders preserved for saving</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5"></a><span class="k">assert</span> <span class="n">config</span><span class="o">.</span><span class="n">resolved</span><span class="p">()[</span><span class="s2">&quot;c&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="mi">2</span>               <span class="c1"># arithmetic is safely auto-evaluated</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3"></a><span class="n">config</span> <span class="o">=</span> <span class="n">FlatDict</span><span class="p">(</span><span class="n">a</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">b</span><span class="o">=</span><span class="s2">"$</span><span class="si">{a}</span><span class="s2">"</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="s2">"$</span><span class="si">{a}</span><span class="s2"> * 2"</span><span class="p">)</span><span class="o">.</span><span class="n">interpolate</span><span class="p">()</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4"></a><span class="k">assert</span> <span class="n">config</span><span class="o">.</span><span class="n">dict</span><span class="p">()[</span><span class="s2">"c"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"$</span><span class="si">{a}</span><span class="s2"> * 2"</span>          <span class="c1"># placeholders preserved for saving</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5"></a><span class="k">assert</span> <span class="n">config</span><span class="o">.</span><span class="n">resolved</span><span class="p">()[</span><span class="s2">"c"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">2</span>               <span class="c1"># arithmetic is safely auto-evaluated</span>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6"></a><span class="n">config</span><span class="o">.</span><span class="n">a</span> <span class="o">+=</span> <span class="mi">1</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7"></a><span class="k">assert</span> <span class="n">config</span><span class="o">.</span><span class="n">resolved</span><span class="p">()[</span><span class="s2">&quot;b&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="mi">2</span>               <span class="c1"># shared storage keeps aliases in sync</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7"></a><span class="k">assert</span> <span class="n">config</span><span class="o">.</span><span class="n">resolved</span><span class="p">()[</span><span class="s2">"b"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">2</span>               <span class="c1"># shared storage keeps aliases in sync</span>
 </span></code></pre></div></td></tr></table></div>
 <p>Only basic arithmetic (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>//</code>, <code>%</code>, <code>**</code>) is evaluated; unsupported expressions stay as strings.</p>
 <p>Use <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;dict&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict.dict"><code>dict</code></a> / <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;yaml&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict.yaml"><code>yaml</code></a> to persist placeholders, and <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;resolved&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict.resolved"><code>resolved</code></a> when you need the evaluated values in memory.</p>
-<p><a class="autorefs autorefs-external" href="https://docs.python.org/3/library/stdtypes.html#dict"><code>dict</code></a> in Python is ordered since Python 3.7, but there isn&rsquo;t a built-in method to help you sort a <a class="autorefs autorefs-external" href="https://docs.python.org/3/library/stdtypes.html#dict"><code>dict</code></a>. <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;chanfig.FlatDict&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict"><code>FlatDict</code></a> supports <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;sort&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict.sort"><code>sort</code></a> to help you manage your dict.</p>
+<p><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict"><code>dict</code></a> in Python is ordered since Python 3.7, but there isn&rsquo;t a built-in method to help you sort a <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict"><code>dict</code></a>. <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;chanfig.FlatDict&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict"><code>FlatDict</code></a> supports <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;sort&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict.sort"><code>sort</code></a> to help you manage your dict.</p>
 <p><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;chanfig.FlatDict&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict"><code>FlatDict</code></a> incorporates a <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;merge&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict.merge"><code>merge</code></a> method that allows you to merge a <code>Mapping</code>, an <code>Iterable</code>, or a path to the <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;chanfig.FlatDict&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict"><code>FlatDict</code></a>.
-Different from built-in <a class="autorefs autorefs-external" href="https://docs.python.org/3/library/stdtypes.html#dict.update"><code>update</code></a>, <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;merge&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict.merge"><code>merge</code></a> assign values instead of replace, which makes it work better with <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;chanfig.DefaultDict&lt;/span&gt;" href="default_dict/#chanfig.DefaultDict"><code>DefaultDict</code></a>.</p>
+Different from built-in <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict.update"><code>update</code></a>, <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;merge&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict.merge"><code>merge</code></a> assign values instead of replace, which makes it work better with <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;chanfig.DefaultDict&lt;/span&gt;" href="default_dict/#chanfig.DefaultDict"><code>DefaultDict</code></a>.</p>
 <p>Moreover, <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;chanfig.FlatDict&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict"><code>FlatDict</code></a> comes with <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;difference&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict.difference"><code>difference</code></a> and <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;intersect&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict.intersect"><code>intersect</code></a>, which makes it very easy to compare a <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;chanfig.FlatDict&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict"><code>FlatDict</code></a> with other <code>Mapping</code>, <code>Iterable</code>, or a path.</p>
 <h4 id="dataclass-operations">Dataclass Operations<a class="headerlink" href="#dataclass-operations" title="Permanent link">&para;</a></h4>
 <p><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;chanfig.FlatDict&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict"><code>FlatDict</code></a> is compatible with <a href="https://peps.python.org/pep-0557/">PEP 557</a>, and will inspect the type annotations in subclasses and make them as members of the <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;chanfig.FlatDict&lt;/span&gt;" href="flat_dict/#chanfig.FlatDict"><code>FlatDict</code></a>.
@@ -1402,7 +1407,7 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8"></a><span class="c1"># - The Unlicense</span>
 </span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9"></a><span class="c1"># - GNU Affero General Public License v3.0 or later</span>
 </span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10"></a><span class="c1"># - GNU General Public License v2.0 or later</span>
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11"></a><span class="c1"># - BSD 4-Clause &quot;Original&quot; or &quot;Old&quot; License</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11"></a><span class="c1"># - BSD 4-Clause "Original" or "Old" License</span>
 </span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12"></a><span class="c1"># - MIT License</span>
 </span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13"></a><span class="c1"># - Apache License 2.0</span>
 </span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14"></a>
@@ -1425,13 +1430,13 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-1-31"><a id="__codelineno-1-31" name="__codelineno-1-31"></a>    <span class="c1"># If no type annotation is suitable, use `Any`</span>
 </span><span id="__span-1-32"><a id="__codelineno-1-32" name="__codelineno-1-32"></a>    <span class="n">unknown</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
 </span><span id="__span-1-33"><a id="__codelineno-1-33" name="__codelineno-1-33"></a>    <span class="c1"># Attribute without type annotation are used to maintain the internal state of CHANfiG</span>
-</span><span id="__span-1-34"><a id="__codelineno-1-34" name="__codelineno-1-34"></a>    <span class="n">attribute</span> <span class="o">=</span> <span class="s2">&quot;None&quot;</span>
+</span><span id="__span-1-34"><a id="__codelineno-1-34" name="__codelineno-1-34"></a>    <span class="n">attribute</span> <span class="o">=</span> <span class="s2">"None"</span>
 </span><span id="__span-1-35"><a id="__codelineno-1-35" name="__codelineno-1-35"></a>
 </span><span id="__span-1-36"><a id="__codelineno-1-36" name="__codelineno-1-36"></a>
 </span><span id="__span-1-37"><a id="__codelineno-1-37" name="__codelineno-1-37"></a><span class="k">class</span><span class="w"> </span><span class="nc">TestConfig</span><span class="p">(</span><span class="n">Config</span><span class="p">):</span>
-</span><span id="__span-1-38"><a id="__codelineno-1-38" name="__codelineno-1-38"></a>    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;CHANfiG&quot;</span>
+</span><span id="__span-1-38"><a id="__codelineno-1-38" name="__codelineno-1-38"></a>    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"CHANfiG"</span>
 </span><span id="__span-1-39"><a id="__codelineno-1-39" name="__codelineno-1-39"></a>    <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1016</span>
-</span><span id="__span-1-40"><a id="__codelineno-1-40" name="__codelineno-1-40"></a>    <span class="n">activation</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;GELU&quot;</span>
+</span><span id="__span-1-40"><a id="__codelineno-1-40" name="__codelineno-1-40"></a>    <span class="n">activation</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"GELU"</span>
 </span><span id="__span-1-41"><a id="__codelineno-1-41" name="__codelineno-1-41"></a>    <span class="n">dataloader</span><span class="p">:</span> <span class="n">DataloaderConfig</span> <span class="o">=</span> <span class="n">DataloaderConfig</span><span class="p">()</span>
 </span><span id="__span-1-42"><a id="__codelineno-1-42" name="__codelineno-1-42"></a>
 </span><span id="__span-1-43"><a id="__codelineno-1-43" name="__codelineno-1-43"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
@@ -1443,21 +1448,21 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-1-49"><a id="__codelineno-1-49" name="__codelineno-1-49"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">dropout</span> <span class="o">=</span> <span class="n">dropout</span>
 </span><span id="__span-1-50"><a id="__codelineno-1-50" name="__codelineno-1-50"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">encoder</span><span class="o">.</span><span class="n">dropout</span> <span class="o">=</span> <span class="n">dropout</span>
 </span><span id="__span-1-51"><a id="__codelineno-1-51" name="__codelineno-1-51"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">decoder</span><span class="o">.</span><span class="n">dropout</span> <span class="o">=</span> <span class="n">dropout</span>
-</span><span id="__span-1-52"><a id="__codelineno-1-52" name="__codelineno-1-52"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--batch_size&quot;</span><span class="p">,</span> <span class="n">dest</span><span class="o">=</span><span class="s2">&quot;data.batch_size&quot;</span><span class="p">)</span>
-</span><span id="__span-1-53"><a id="__codelineno-1-53" name="__codelineno-1-53"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--lr&quot;</span><span class="p">,</span> <span class="n">dest</span><span class="o">=</span><span class="s2">&quot;optim.lr&quot;</span><span class="p">)</span>
+</span><span id="__span-1-52"><a id="__codelineno-1-52" name="__codelineno-1-52"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--batch_size"</span><span class="p">,</span> <span class="n">dest</span><span class="o">=</span><span class="s2">"data.batch_size"</span><span class="p">)</span>
+</span><span id="__span-1-53"><a id="__codelineno-1-53" name="__codelineno-1-53"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--lr"</span><span class="p">,</span> <span class="n">dest</span><span class="o">=</span><span class="s2">"optim.lr"</span><span class="p">)</span>
 </span><span id="__span-1-54"><a id="__codelineno-1-54" name="__codelineno-1-54"></a>
 </span><span id="__span-1-55"><a id="__codelineno-1-55" name="__codelineno-1-55"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">post</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span id="__span-1-56"><a id="__codelineno-1-56" name="__codelineno-1-56"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">id</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">seed</span><span class="si">}</span><span class="s2">&quot;</span>
+</span><span id="__span-1-56"><a id="__codelineno-1-56" name="__codelineno-1-56"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">id</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">seed</span><span class="si">}</span><span class="s2">"</span>
 </span><span id="__span-1-57"><a id="__codelineno-1-57" name="__codelineno-1-57"></a>
 </span><span id="__span-1-58"><a id="__codelineno-1-58" name="__codelineno-1-58"></a>
-</span><span id="__span-1-59"><a id="__codelineno-1-59" name="__codelineno-1-59"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
-</span><span id="__span-1-60"><a id="__codelineno-1-60" name="__codelineno-1-60"></a>    <span class="c1"># config = Config.load(&#39;config.yaml&#39;)  # read config from a yaml</span>
-</span><span id="__span-1-61"><a id="__codelineno-1-61" name="__codelineno-1-61"></a>    <span class="c1"># config = Config.load(&#39;config.json&#39;)  # read config from a json</span>
-</span><span id="__span-1-62"><a id="__codelineno-1-62" name="__codelineno-1-62"></a>    <span class="n">existing_config</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;model.encoder.num_layers&quot;</span><span class="p">:</span> <span class="mi">8</span><span class="p">}</span>
+</span><span id="__span-1-59"><a id="__codelineno-1-59" name="__codelineno-1-59"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+</span><span id="__span-1-60"><a id="__codelineno-1-60" name="__codelineno-1-60"></a>    <span class="c1"># config = Config.load('config.yaml')  # read config from a yaml</span>
+</span><span id="__span-1-61"><a id="__codelineno-1-61" name="__codelineno-1-61"></a>    <span class="c1"># config = Config.load('config.json')  # read config from a json</span>
+</span><span id="__span-1-62"><a id="__codelineno-1-62" name="__codelineno-1-62"></a>    <span class="n">existing_config</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"model.encoder.num_layers"</span><span class="p">:</span> <span class="mi">8</span><span class="p">}</span>
 </span><span id="__span-1-63"><a id="__codelineno-1-63" name="__codelineno-1-63"></a>    <span class="n">config</span> <span class="o">=</span> <span class="n">TestConfig</span><span class="p">()</span>
 </span><span id="__span-1-64"><a id="__codelineno-1-64" name="__codelineno-1-64"></a>    <span class="n">config</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span><span class="n">existing_config</span><span class="p">)</span>
-</span><span id="__span-1-65"><a id="__codelineno-1-65" name="__codelineno-1-65"></a>    <span class="c1"># config.merge(&#39;dataset.yaml&#39;)  # merge config from a yaml</span>
-</span><span id="__span-1-66"><a id="__codelineno-1-66" name="__codelineno-1-66"></a>    <span class="c1"># config.merge(&#39;dataset.json&#39;, overwrite=False)  # merge config from a json</span>
+</span><span id="__span-1-65"><a id="__codelineno-1-65" name="__codelineno-1-65"></a>    <span class="c1"># config.merge('dataset.yaml')  # merge config from a yaml</span>
+</span><span id="__span-1-66"><a id="__codelineno-1-66" name="__codelineno-1-66"></a>    <span class="c1"># config.merge('dataset.json', overwrite=False)  # merge config from a json</span>
 </span><span id="__span-1-67"><a id="__codelineno-1-67" name="__codelineno-1-67"></a>    <span class="n">config</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">parse</span><span class="p">()</span>
 </span><span id="__span-1-68"><a id="__codelineno-1-68" name="__codelineno-1-68"></a>    <span class="n">config</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">decoder</span><span class="o">.</span><span class="n">num_layers</span> <span class="o">=</span> <span class="mi">8</span>
 </span><span id="__span-1-69"><a id="__codelineno-1-69" name="__codelineno-1-69"></a>    <span class="n">config</span><span class="o">.</span><span class="n">freeze</span><span class="p">()</span>
@@ -1465,8 +1470,8 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-1-71"><a id="__codelineno-1-71" name="__codelineno-1-71"></a>    <span class="c1"># main(config)</span>
 </span><span id="__span-1-72"><a id="__codelineno-1-72" name="__codelineno-1-72"></a>    <span class="n">dir_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">realpath</span><span class="p">(</span><span class="vm">__file__</span><span class="p">))</span>
 </span><span id="__span-1-73"><a id="__codelineno-1-73" name="__codelineno-1-73"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">dir_path</span><span class="p">)</span>
-</span><span id="__span-1-74"><a id="__codelineno-1-74" name="__codelineno-1-74"></a>    <span class="n">config</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dir_path</span><span class="p">,</span> <span class="s2">&quot;config.yaml&quot;</span><span class="p">))</span>  <span class="c1"># save config to a yaml</span>
-</span><span id="__span-1-75"><a id="__codelineno-1-75" name="__codelineno-1-75"></a>    <span class="n">config</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dir_path</span><span class="p">,</span> <span class="s2">&quot;config.json&quot;</span><span class="p">))</span>  <span class="c1"># save config to a json</span>
+</span><span id="__span-1-74"><a id="__codelineno-1-74" name="__codelineno-1-74"></a>    <span class="n">config</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dir_path</span><span class="p">,</span> <span class="s2">"config.yaml"</span><span class="p">))</span>  <span class="c1"># save config to a yaml</span>
+</span><span id="__span-1-75"><a id="__codelineno-1-75" name="__codelineno-1-75"></a>    <span class="n">config</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">dir_path</span><span class="p">,</span> <span class="s2">"config.json"</span><span class="p">))</span>  <span class="c1"># save config to a json</span>
 </span></code></pre></div></td></tr></table></div>
 <p>All you need to do is just run a line:</p>
 <div class="language-shell highlight"><table class="highlighttable"><tr><th colspan="2" class="filename"><span class="filename">Bash</span></th></tr><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"><a href="#__codelineno-2-1">1</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1"></a>python<span class="w"> </span>main.py<span class="w"> </span>--model.encoder.num_layers<span class="w"> </span><span class="m">8</span><span class="w"> </span>--model.dropout<span class="o">=</span><span class="m">0</span>.2<span class="w"> </span>--lr<span class="w"> </span>5e-3
@@ -1542,29 +1547,29 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 <span class="normal"><a href="#__codelineno-5-23">23</a></span>
 <span class="normal"><a href="#__codelineno-5-24">24</a></span>
 <span class="normal"><a href="#__codelineno-5-25">25</a></span></pre></div></td><td class="code"><div><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1"></a><span class="p">{</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2"></a><span class="w">  </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;CHANfiG&quot;</span><span class="p">,</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3"></a><span class="w">  </span><span class="nt">&quot;seed&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1016</span><span class="p">,</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4"></a><span class="w">  </span><span class="nt">&quot;activation&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;GELU&quot;</span><span class="p">,</span>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5"></a><span class="w">  </span><span class="nt">&quot;optim&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6"></a><span class="w">    </span><span class="nt">&quot;lr&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.001</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2"></a><span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"CHANfiG"</span><span class="p">,</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3"></a><span class="w">  </span><span class="nt">"seed"</span><span class="p">:</span><span class="w"> </span><span class="mi">1016</span><span class="p">,</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4"></a><span class="w">  </span><span class="nt">"activation"</span><span class="p">:</span><span class="w"> </span><span class="s2">"GELU"</span><span class="p">,</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5"></a><span class="w">  </span><span class="nt">"optim"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6"></a><span class="w">    </span><span class="nt">"lr"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.001</span>
 </span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7"></a><span class="w">  </span><span class="p">},</span>
-</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8"></a><span class="w">  </span><span class="nt">&quot;dataloader&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9"></a><span class="w">    </span><span class="nt">&quot;batch_size&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">64</span><span class="p">,</span>
-</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10"></a><span class="w">    </span><span class="nt">&quot;num_workers&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
-</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11"></a><span class="w">    </span><span class="nt">&quot;pin_memory&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8"></a><span class="w">  </span><span class="nt">"dataloader"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9"></a><span class="w">    </span><span class="nt">"batch_size"</span><span class="p">:</span><span class="w"> </span><span class="mi">64</span><span class="p">,</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10"></a><span class="w">    </span><span class="nt">"num_workers"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11"></a><span class="w">    </span><span class="nt">"pin_memory"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
 </span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12"></a><span class="w">  </span><span class="p">},</span>
-</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13"></a><span class="w">  </span><span class="nt">&quot;model&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14"></a><span class="w">    </span><span class="nt">&quot;encoder&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15"></a><span class="w">      </span><span class="nt">&quot;num_layers&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span>
-</span><span id="__span-5-16"><a id="__codelineno-5-16" name="__codelineno-5-16"></a><span class="w">      </span><span class="nt">&quot;dropout&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.1</span>
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13"></a><span class="w">  </span><span class="nt">"model"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14"></a><span class="w">    </span><span class="nt">"encoder"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15"></a><span class="w">      </span><span class="nt">"num_layers"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span>
+</span><span id="__span-5-16"><a id="__codelineno-5-16" name="__codelineno-5-16"></a><span class="w">      </span><span class="nt">"dropout"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.1</span>
 </span><span id="__span-5-17"><a id="__codelineno-5-17" name="__codelineno-5-17"></a><span class="w">    </span><span class="p">},</span>
-</span><span id="__span-5-18"><a id="__codelineno-5-18" name="__codelineno-5-18"></a><span class="w">    </span><span class="nt">&quot;decoder&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-5-19"><a id="__codelineno-5-19" name="__codelineno-5-19"></a><span class="w">      </span><span class="nt">&quot;num_layers&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span>
-</span><span id="__span-5-20"><a id="__codelineno-5-20" name="__codelineno-5-20"></a><span class="w">      </span><span class="nt">&quot;dropout&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.1</span>
+</span><span id="__span-5-18"><a id="__codelineno-5-18" name="__codelineno-5-18"></a><span class="w">    </span><span class="nt">"decoder"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-5-19"><a id="__codelineno-5-19" name="__codelineno-5-19"></a><span class="w">      </span><span class="nt">"num_layers"</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="p">,</span>
+</span><span id="__span-5-20"><a id="__codelineno-5-20" name="__codelineno-5-20"></a><span class="w">      </span><span class="nt">"dropout"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.1</span>
 </span><span id="__span-5-21"><a id="__codelineno-5-21" name="__codelineno-5-21"></a><span class="w">    </span><span class="p">},</span>
-</span><span id="__span-5-22"><a id="__codelineno-5-22" name="__codelineno-5-22"></a><span class="w">    </span><span class="nt">&quot;dropout&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">0.1</span>
+</span><span id="__span-5-22"><a id="__codelineno-5-22" name="__codelineno-5-22"></a><span class="w">    </span><span class="nt">"dropout"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.1</span>
 </span><span id="__span-5-23"><a id="__codelineno-5-23" name="__codelineno-5-23"></a><span class="w">  </span><span class="p">},</span>
-</span><span id="__span-5-24"><a id="__codelineno-5-24" name="__codelineno-5-24"></a><span class="w">  </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;CHANfiG_1016&quot;</span>
+</span><span id="__span-5-24"><a id="__codelineno-5-24" name="__codelineno-5-24"></a><span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"CHANfiG_1016"</span>
 </span><span id="__span-5-25"><a id="__codelineno-5-25" name="__codelineno-5-25"></a><span class="p">}</span>
 </span></code></pre></div></td></tr></table></div>
 </div>
@@ -1628,7 +1633,7 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-8-13"><a id="__codelineno-8-13" name="__codelineno-8-13"></a>relinquishment in perpetuity of all present and future rights to this
 </span><span id="__span-8-14"><a id="__codelineno-8-14" name="__codelineno-8-14"></a>software under copyright law.
 </span><span id="__span-8-15"><a id="__codelineno-8-15" name="__codelineno-8-15"></a>
-</span><span id="__span-8-16"><a id="__codelineno-8-16" name="__codelineno-8-16"></a>THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND,
+</span><span id="__span-8-16"><a id="__codelineno-8-16" name="__codelineno-8-16"></a>THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
 </span><span id="__span-8-17"><a id="__codelineno-8-17" name="__codelineno-8-17"></a>EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
 </span><span id="__span-8-18"><a id="__codelineno-8-18" name="__codelineno-8-18"></a>MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
 </span><span id="__span-8-19"><a id="__codelineno-8-19" name="__codelineno-8-19"></a>IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
@@ -2331,7 +2336,7 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-9-29"><a id="__codelineno-9-29" name="__codelineno-9-29"></a>you this License which gives you legal permission to copy, distribute
 </span><span id="__span-9-30"><a id="__codelineno-9-30" name="__codelineno-9-30"></a>and/or modify the software.
 </span><span id="__span-9-31"><a id="__codelineno-9-31" name="__codelineno-9-31"></a>
-</span><span id="__span-9-32"><a id="__codelineno-9-32" name="__codelineno-9-32"></a>  A secondary benefit of defending all users&#39; freedom is that
+</span><span id="__span-9-32"><a id="__codelineno-9-32" name="__codelineno-9-32"></a>  A secondary benefit of defending all users' freedom is that
 </span><span id="__span-9-33"><a id="__codelineno-9-33" name="__codelineno-9-33"></a>improvements made in alternate versions of the program, if they
 </span><span id="__span-9-34"><a id="__codelineno-9-34" name="__codelineno-9-34"></a>receive widespread use, become available for other developers to
 </span><span id="__span-9-35"><a id="__codelineno-9-35" name="__codelineno-9-35"></a>incorporate.  Many developers of free software are heartened and
@@ -2362,35 +2367,35 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-9-60"><a id="__codelineno-9-60" name="__codelineno-9-60"></a>
 </span><span id="__span-9-61"><a id="__codelineno-9-61" name="__codelineno-9-61"></a>  0. Definitions.
 </span><span id="__span-9-62"><a id="__codelineno-9-62" name="__codelineno-9-62"></a>
-</span><span id="__span-9-63"><a id="__codelineno-9-63" name="__codelineno-9-63"></a>  &quot;This License&quot; refers to version 3 of the GNU Affero General Public License.
+</span><span id="__span-9-63"><a id="__codelineno-9-63" name="__codelineno-9-63"></a>  "This License" refers to version 3 of the GNU Affero General Public License.
 </span><span id="__span-9-64"><a id="__codelineno-9-64" name="__codelineno-9-64"></a>
-</span><span id="__span-9-65"><a id="__codelineno-9-65" name="__codelineno-9-65"></a>  &quot;Copyright&quot; also means copyright-like laws that apply to other kinds of
+</span><span id="__span-9-65"><a id="__codelineno-9-65" name="__codelineno-9-65"></a>  "Copyright" also means copyright-like laws that apply to other kinds of
 </span><span id="__span-9-66"><a id="__codelineno-9-66" name="__codelineno-9-66"></a>works, such as semiconductor masks.
 </span><span id="__span-9-67"><a id="__codelineno-9-67" name="__codelineno-9-67"></a>
-</span><span id="__span-9-68"><a id="__codelineno-9-68" name="__codelineno-9-68"></a>  &quot;The Program&quot; refers to any copyrightable work licensed under this
-</span><span id="__span-9-69"><a id="__codelineno-9-69" name="__codelineno-9-69"></a>License.  Each licensee is addressed as &quot;you&quot;.  &quot;Licensees&quot; and
-</span><span id="__span-9-70"><a id="__codelineno-9-70" name="__codelineno-9-70"></a>&quot;recipients&quot; may be individuals or organizations.
+</span><span id="__span-9-68"><a id="__codelineno-9-68" name="__codelineno-9-68"></a>  "The Program" refers to any copyrightable work licensed under this
+</span><span id="__span-9-69"><a id="__codelineno-9-69" name="__codelineno-9-69"></a>License.  Each licensee is addressed as "you".  "Licensees" and
+</span><span id="__span-9-70"><a id="__codelineno-9-70" name="__codelineno-9-70"></a>"recipients" may be individuals or organizations.
 </span><span id="__span-9-71"><a id="__codelineno-9-71" name="__codelineno-9-71"></a>
-</span><span id="__span-9-72"><a id="__codelineno-9-72" name="__codelineno-9-72"></a>  To &quot;modify&quot; a work means to copy from or adapt all or part of the work
+</span><span id="__span-9-72"><a id="__codelineno-9-72" name="__codelineno-9-72"></a>  To "modify" a work means to copy from or adapt all or part of the work
 </span><span id="__span-9-73"><a id="__codelineno-9-73" name="__codelineno-9-73"></a>in a fashion requiring copyright permission, other than the making of an
-</span><span id="__span-9-74"><a id="__codelineno-9-74" name="__codelineno-9-74"></a>exact copy.  The resulting work is called a &quot;modified version&quot; of the
-</span><span id="__span-9-75"><a id="__codelineno-9-75" name="__codelineno-9-75"></a>earlier work or a work &quot;based on&quot; the earlier work.
+</span><span id="__span-9-74"><a id="__codelineno-9-74" name="__codelineno-9-74"></a>exact copy.  The resulting work is called a "modified version" of the
+</span><span id="__span-9-75"><a id="__codelineno-9-75" name="__codelineno-9-75"></a>earlier work or a work "based on" the earlier work.
 </span><span id="__span-9-76"><a id="__codelineno-9-76" name="__codelineno-9-76"></a>
-</span><span id="__span-9-77"><a id="__codelineno-9-77" name="__codelineno-9-77"></a>  A &quot;covered work&quot; means either the unmodified Program or a work based
+</span><span id="__span-9-77"><a id="__codelineno-9-77" name="__codelineno-9-77"></a>  A "covered work" means either the unmodified Program or a work based
 </span><span id="__span-9-78"><a id="__codelineno-9-78" name="__codelineno-9-78"></a>on the Program.
 </span><span id="__span-9-79"><a id="__codelineno-9-79" name="__codelineno-9-79"></a>
-</span><span id="__span-9-80"><a id="__codelineno-9-80" name="__codelineno-9-80"></a>  To &quot;propagate&quot; a work means to do anything with it that, without
+</span><span id="__span-9-80"><a id="__codelineno-9-80" name="__codelineno-9-80"></a>  To "propagate" a work means to do anything with it that, without
 </span><span id="__span-9-81"><a id="__codelineno-9-81" name="__codelineno-9-81"></a>permission, would make you directly or secondarily liable for
 </span><span id="__span-9-82"><a id="__codelineno-9-82" name="__codelineno-9-82"></a>infringement under applicable copyright law, except executing it on a
 </span><span id="__span-9-83"><a id="__codelineno-9-83" name="__codelineno-9-83"></a>computer or modifying a private copy.  Propagation includes copying,
 </span><span id="__span-9-84"><a id="__codelineno-9-84" name="__codelineno-9-84"></a>distribution (with or without modification), making available to the
 </span><span id="__span-9-85"><a id="__codelineno-9-85" name="__codelineno-9-85"></a>public, and in some countries other activities as well.
 </span><span id="__span-9-86"><a id="__codelineno-9-86" name="__codelineno-9-86"></a>
-</span><span id="__span-9-87"><a id="__codelineno-9-87" name="__codelineno-9-87"></a>  To &quot;convey&quot; a work means any kind of propagation that enables other
+</span><span id="__span-9-87"><a id="__codelineno-9-87" name="__codelineno-9-87"></a>  To "convey" a work means any kind of propagation that enables other
 </span><span id="__span-9-88"><a id="__codelineno-9-88" name="__codelineno-9-88"></a>parties to make or receive copies.  Mere interaction with a user through
 </span><span id="__span-9-89"><a id="__codelineno-9-89" name="__codelineno-9-89"></a>a computer network, with no transfer of a copy, is not conveying.
 </span><span id="__span-9-90"><a id="__codelineno-9-90" name="__codelineno-9-90"></a>
-</span><span id="__span-9-91"><a id="__codelineno-9-91" name="__codelineno-9-91"></a>  An interactive user interface displays &quot;Appropriate Legal Notices&quot;
+</span><span id="__span-9-91"><a id="__codelineno-9-91" name="__codelineno-9-91"></a>  An interactive user interface displays "Appropriate Legal Notices"
 </span><span id="__span-9-92"><a id="__codelineno-9-92" name="__codelineno-9-92"></a>to the extent that it includes a convenient and prominently visible
 </span><span id="__span-9-93"><a id="__codelineno-9-93" name="__codelineno-9-93"></a>feature that (1) displays an appropriate copyright notice, and (2)
 </span><span id="__span-9-94"><a id="__codelineno-9-94" name="__codelineno-9-94"></a>tells the user that there is no warranty for the work (except to the
@@ -2401,30 +2406,30 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-9-99"><a id="__codelineno-9-99" name="__codelineno-9-99"></a>
 </span><span id="__span-9-100"><a id="__codelineno-9-100" name="__codelineno-9-100"></a>  1. Source Code.
 </span><span id="__span-9-101"><a id="__codelineno-9-101" name="__codelineno-9-101"></a>
-</span><span id="__span-9-102"><a id="__codelineno-9-102" name="__codelineno-9-102"></a>  The &quot;source code&quot; for a work means the preferred form of the work
-</span><span id="__span-9-103"><a id="__codelineno-9-103" name="__codelineno-9-103"></a>for making modifications to it.  &quot;Object code&quot; means any non-source
+</span><span id="__span-9-102"><a id="__codelineno-9-102" name="__codelineno-9-102"></a>  The "source code" for a work means the preferred form of the work
+</span><span id="__span-9-103"><a id="__codelineno-9-103" name="__codelineno-9-103"></a>for making modifications to it.  "Object code" means any non-source
 </span><span id="__span-9-104"><a id="__codelineno-9-104" name="__codelineno-9-104"></a>form of a work.
 </span><span id="__span-9-105"><a id="__codelineno-9-105" name="__codelineno-9-105"></a>
-</span><span id="__span-9-106"><a id="__codelineno-9-106" name="__codelineno-9-106"></a>  A &quot;Standard Interface&quot; means an interface that either is an official
+</span><span id="__span-9-106"><a id="__codelineno-9-106" name="__codelineno-9-106"></a>  A "Standard Interface" means an interface that either is an official
 </span><span id="__span-9-107"><a id="__codelineno-9-107" name="__codelineno-9-107"></a>standard defined by a recognized standards body, or, in the case of
 </span><span id="__span-9-108"><a id="__codelineno-9-108" name="__codelineno-9-108"></a>interfaces specified for a particular programming language, one that
 </span><span id="__span-9-109"><a id="__codelineno-9-109" name="__codelineno-9-109"></a>is widely used among developers working in that language.
 </span><span id="__span-9-110"><a id="__codelineno-9-110" name="__codelineno-9-110"></a>
-</span><span id="__span-9-111"><a id="__codelineno-9-111" name="__codelineno-9-111"></a>  The &quot;System Libraries&quot; of an executable work include anything, other
+</span><span id="__span-9-111"><a id="__codelineno-9-111" name="__codelineno-9-111"></a>  The "System Libraries" of an executable work include anything, other
 </span><span id="__span-9-112"><a id="__codelineno-9-112" name="__codelineno-9-112"></a>than the work as a whole, that (a) is included in the normal form of
 </span><span id="__span-9-113"><a id="__codelineno-9-113" name="__codelineno-9-113"></a>packaging a Major Component, but which is not part of that Major
 </span><span id="__span-9-114"><a id="__codelineno-9-114" name="__codelineno-9-114"></a>Component, and (b) serves only to enable use of the work with that
 </span><span id="__span-9-115"><a id="__codelineno-9-115" name="__codelineno-9-115"></a>Major Component, or to implement a Standard Interface for which an
 </span><span id="__span-9-116"><a id="__codelineno-9-116" name="__codelineno-9-116"></a>implementation is available to the public in source code form.  A
-</span><span id="__span-9-117"><a id="__codelineno-9-117" name="__codelineno-9-117"></a>&quot;Major Component&quot;, in this context, means a major essential component
+</span><span id="__span-9-117"><a id="__codelineno-9-117" name="__codelineno-9-117"></a>"Major Component", in this context, means a major essential component
 </span><span id="__span-9-118"><a id="__codelineno-9-118" name="__codelineno-9-118"></a>(kernel, window system, and so on) of the specific operating system
 </span><span id="__span-9-119"><a id="__codelineno-9-119" name="__codelineno-9-119"></a>(if any) on which the executable work runs, or a compiler used to
 </span><span id="__span-9-120"><a id="__codelineno-9-120" name="__codelineno-9-120"></a>produce the work, or an object code interpreter used to run it.
 </span><span id="__span-9-121"><a id="__codelineno-9-121" name="__codelineno-9-121"></a>
-</span><span id="__span-9-122"><a id="__codelineno-9-122" name="__codelineno-9-122"></a>  The &quot;Corresponding Source&quot; for a work in object code form means all
+</span><span id="__span-9-122"><a id="__codelineno-9-122" name="__codelineno-9-122"></a>  The "Corresponding Source" for a work in object code form means all
 </span><span id="__span-9-123"><a id="__codelineno-9-123" name="__codelineno-9-123"></a>the source code needed to generate, install, and (for an executable
 </span><span id="__span-9-124"><a id="__codelineno-9-124" name="__codelineno-9-124"></a>work) run the object code and to modify the work, including scripts to
-</span><span id="__span-9-125"><a id="__codelineno-9-125" name="__codelineno-9-125"></a>control those activities.  However, it does not include the work&#39;s
+</span><span id="__span-9-125"><a id="__codelineno-9-125" name="__codelineno-9-125"></a>control those activities.  However, it does not include the work's
 </span><span id="__span-9-126"><a id="__codelineno-9-126" name="__codelineno-9-126"></a>System Libraries, or general-purpose tools or generally available free
 </span><span id="__span-9-127"><a id="__codelineno-9-127" name="__codelineno-9-127"></a>programs which are used unmodified in performing those activities but
 </span><span id="__span-9-128"><a id="__codelineno-9-128" name="__codelineno-9-128"></a>which are not part of the work.  For example, Corresponding Source
@@ -2466,7 +2471,7 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-9-164"><a id="__codelineno-9-164" name="__codelineno-9-164"></a>the conditions stated below.  Sublicensing is not allowed; section 10
 </span><span id="__span-9-165"><a id="__codelineno-9-165" name="__codelineno-9-165"></a>makes it unnecessary.
 </span><span id="__span-9-166"><a id="__codelineno-9-166" name="__codelineno-9-166"></a>
-</span><span id="__span-9-167"><a id="__codelineno-9-167" name="__codelineno-9-167"></a>  3. Protecting Users&#39; Legal Rights From Anti-Circumvention Law.
+</span><span id="__span-9-167"><a id="__codelineno-9-167" name="__codelineno-9-167"></a>  3. Protecting Users' Legal Rights From Anti-Circumvention Law.
 </span><span id="__span-9-168"><a id="__codelineno-9-168" name="__codelineno-9-168"></a>
 </span><span id="__span-9-169"><a id="__codelineno-9-169" name="__codelineno-9-169"></a>  No covered work shall be deemed part of an effective technological
 </span><span id="__span-9-170"><a id="__codelineno-9-170" name="__codelineno-9-170"></a>measure under any applicable law fulfilling obligations under article
@@ -2478,13 +2483,13 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-9-176"><a id="__codelineno-9-176" name="__codelineno-9-176"></a>circumvention of technological measures to the extent such circumvention
 </span><span id="__span-9-177"><a id="__codelineno-9-177" name="__codelineno-9-177"></a>is effected by exercising rights under this License with respect to
 </span><span id="__span-9-178"><a id="__codelineno-9-178" name="__codelineno-9-178"></a>the covered work, and you disclaim any intention to limit operation or
-</span><span id="__span-9-179"><a id="__codelineno-9-179" name="__codelineno-9-179"></a>modification of the work as a means of enforcing, against the work&#39;s
-</span><span id="__span-9-180"><a id="__codelineno-9-180" name="__codelineno-9-180"></a>users, your or third parties&#39; legal rights to forbid circumvention of
+</span><span id="__span-9-179"><a id="__codelineno-9-179" name="__codelineno-9-179"></a>modification of the work as a means of enforcing, against the work's
+</span><span id="__span-9-180"><a id="__codelineno-9-180" name="__codelineno-9-180"></a>users, your or third parties' legal rights to forbid circumvention of
 </span><span id="__span-9-181"><a id="__codelineno-9-181" name="__codelineno-9-181"></a>technological measures.
 </span><span id="__span-9-182"><a id="__codelineno-9-182" name="__codelineno-9-182"></a>
 </span><span id="__span-9-183"><a id="__codelineno-9-183" name="__codelineno-9-183"></a>  4. Conveying Verbatim Copies.
 </span><span id="__span-9-184"><a id="__codelineno-9-184" name="__codelineno-9-184"></a>
-</span><span id="__span-9-185"><a id="__codelineno-9-185" name="__codelineno-9-185"></a>  You may convey verbatim copies of the Program&#39;s source code as you
+</span><span id="__span-9-185"><a id="__codelineno-9-185" name="__codelineno-9-185"></a>  You may convey verbatim copies of the Program's source code as you
 </span><span id="__span-9-186"><a id="__codelineno-9-186" name="__codelineno-9-186"></a>receive it, in any medium, provided that you conspicuously and
 </span><span id="__span-9-187"><a id="__codelineno-9-187" name="__codelineno-9-187"></a>appropriately publish on each copy an appropriate copyright notice;
 </span><span id="__span-9-188"><a id="__codelineno-9-188" name="__codelineno-9-188"></a>keep intact all notices stating that this License and any
@@ -2507,7 +2512,7 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-9-205"><a id="__codelineno-9-205" name="__codelineno-9-205"></a>    b) The work must carry prominent notices stating that it is
 </span><span id="__span-9-206"><a id="__codelineno-9-206" name="__codelineno-9-206"></a>    released under this License and any conditions added under section
 </span><span id="__span-9-207"><a id="__codelineno-9-207" name="__codelineno-9-207"></a>    7.  This requirement modifies the requirement in section 4 to
-</span><span id="__span-9-208"><a id="__codelineno-9-208" name="__codelineno-9-208"></a>    &quot;keep intact all notices&quot;.
+</span><span id="__span-9-208"><a id="__codelineno-9-208" name="__codelineno-9-208"></a>    "keep intact all notices".
 </span><span id="__span-9-209"><a id="__codelineno-9-209" name="__codelineno-9-209"></a>
 </span><span id="__span-9-210"><a id="__codelineno-9-210" name="__codelineno-9-210"></a>    c) You must license the entire work, as a whole, under this
 </span><span id="__span-9-211"><a id="__codelineno-9-211" name="__codelineno-9-211"></a>    License to anyone who comes into possession of a copy.  This
@@ -2526,8 +2531,8 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-9-224"><a id="__codelineno-9-224" name="__codelineno-9-224"></a>works, which are not by their nature extensions of the covered work,
 </span><span id="__span-9-225"><a id="__codelineno-9-225" name="__codelineno-9-225"></a>and which are not combined with it such as to form a larger program,
 </span><span id="__span-9-226"><a id="__codelineno-9-226" name="__codelineno-9-226"></a>in or on a volume of a storage or distribution medium, is called an
-</span><span id="__span-9-227"><a id="__codelineno-9-227" name="__codelineno-9-227"></a>&quot;aggregate&quot; if the compilation and its resulting copyright are not
-</span><span id="__span-9-228"><a id="__codelineno-9-228" name="__codelineno-9-228"></a>used to limit the access or legal rights of the compilation&#39;s users
+</span><span id="__span-9-227"><a id="__codelineno-9-227" name="__codelineno-9-227"></a>"aggregate" if the compilation and its resulting copyright are not
+</span><span id="__span-9-228"><a id="__codelineno-9-228" name="__codelineno-9-228"></a>used to limit the access or legal rights of the compilation's users
 </span><span id="__span-9-229"><a id="__codelineno-9-229" name="__codelineno-9-229"></a>beyond what the individual works permit.  Inclusion of a covered work
 </span><span id="__span-9-230"><a id="__codelineno-9-230" name="__codelineno-9-230"></a>in an aggregate does not cause this License to apply to the other
 </span><span id="__span-9-231"><a id="__codelineno-9-231" name="__codelineno-9-231"></a>parts of the aggregate.
@@ -2584,12 +2589,12 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-9-282"><a id="__codelineno-9-282" name="__codelineno-9-282"></a>from the Corresponding Source as a System Library, need not be
 </span><span id="__span-9-283"><a id="__codelineno-9-283" name="__codelineno-9-283"></a>included in conveying the object code work.
 </span><span id="__span-9-284"><a id="__codelineno-9-284" name="__codelineno-9-284"></a>
-</span><span id="__span-9-285"><a id="__codelineno-9-285" name="__codelineno-9-285"></a>  A &quot;User Product&quot; is either (1) a &quot;consumer product&quot;, which means any
+</span><span id="__span-9-285"><a id="__codelineno-9-285" name="__codelineno-9-285"></a>  A "User Product" is either (1) a "consumer product", which means any
 </span><span id="__span-9-286"><a id="__codelineno-9-286" name="__codelineno-9-286"></a>tangible personal property which is normally used for personal, family,
 </span><span id="__span-9-287"><a id="__codelineno-9-287" name="__codelineno-9-287"></a>or household purposes, or (2) anything designed or sold for incorporation
 </span><span id="__span-9-288"><a id="__codelineno-9-288" name="__codelineno-9-288"></a>into a dwelling.  In determining whether a product is a consumer product,
 </span><span id="__span-9-289"><a id="__codelineno-9-289" name="__codelineno-9-289"></a>doubtful cases shall be resolved in favor of coverage.  For a particular
-</span><span id="__span-9-290"><a id="__codelineno-9-290" name="__codelineno-9-290"></a>product received by a particular user, &quot;normally used&quot; refers to a
+</span><span id="__span-9-290"><a id="__codelineno-9-290" name="__codelineno-9-290"></a>product received by a particular user, "normally used" refers to a
 </span><span id="__span-9-291"><a id="__codelineno-9-291" name="__codelineno-9-291"></a>typical or common use of that class of product, regardless of the status
 </span><span id="__span-9-292"><a id="__codelineno-9-292" name="__codelineno-9-292"></a>of the particular user or of the way in which the particular user
 </span><span id="__span-9-293"><a id="__codelineno-9-293" name="__codelineno-9-293"></a>actually uses, or expects or is expected to use, the product.  A product
@@ -2597,7 +2602,7 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-9-295"><a id="__codelineno-9-295" name="__codelineno-9-295"></a>commercial, industrial or non-consumer uses, unless such uses represent
 </span><span id="__span-9-296"><a id="__codelineno-9-296" name="__codelineno-9-296"></a>the only significant mode of use of the product.
 </span><span id="__span-9-297"><a id="__codelineno-9-297" name="__codelineno-9-297"></a>
-</span><span id="__span-9-298"><a id="__codelineno-9-298" name="__codelineno-9-298"></a>  &quot;Installation Information&quot; for a User Product means any methods,
+</span><span id="__span-9-298"><a id="__codelineno-9-298" name="__codelineno-9-298"></a>  "Installation Information" for a User Product means any methods,
 </span><span id="__span-9-299"><a id="__codelineno-9-299" name="__codelineno-9-299"></a>procedures, authorization keys, or other information required to install
 </span><span id="__span-9-300"><a id="__codelineno-9-300" name="__codelineno-9-300"></a>and execute modified versions of a covered work in that User Product from
 </span><span id="__span-9-301"><a id="__codelineno-9-301" name="__codelineno-9-301"></a>a modified version of its Corresponding Source.  The information must
@@ -2632,7 +2637,7 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-9-330"><a id="__codelineno-9-330" name="__codelineno-9-330"></a>
 </span><span id="__span-9-331"><a id="__codelineno-9-331" name="__codelineno-9-331"></a>  7. Additional Terms.
 </span><span id="__span-9-332"><a id="__codelineno-9-332" name="__codelineno-9-332"></a>
-</span><span id="__span-9-333"><a id="__codelineno-9-333" name="__codelineno-9-333"></a>  &quot;Additional permissions&quot; are terms that supplement the terms of this
+</span><span id="__span-9-333"><a id="__codelineno-9-333" name="__codelineno-9-333"></a>  "Additional permissions" are terms that supplement the terms of this
 </span><span id="__span-9-334"><a id="__codelineno-9-334" name="__codelineno-9-334"></a>License by making exceptions from one or more of its conditions.
 </span><span id="__span-9-335"><a id="__codelineno-9-335" name="__codelineno-9-335"></a>Additional permissions that are applicable to the entire Program shall
 </span><span id="__span-9-336"><a id="__codelineno-9-336" name="__codelineno-9-336"></a>be treated as though they were included in this License, to the extent
@@ -2675,8 +2680,8 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-9-373"><a id="__codelineno-9-373" name="__codelineno-9-373"></a>    any liability that these contractual assumptions directly impose on
 </span><span id="__span-9-374"><a id="__codelineno-9-374" name="__codelineno-9-374"></a>    those licensors and authors.
 </span><span id="__span-9-375"><a id="__codelineno-9-375" name="__codelineno-9-375"></a>
-</span><span id="__span-9-376"><a id="__codelineno-9-376" name="__codelineno-9-376"></a>  All other non-permissive additional terms are considered &quot;further
-</span><span id="__span-9-377"><a id="__codelineno-9-377" name="__codelineno-9-377"></a>restrictions&quot; within the meaning of section 10.  If the Program as you
+</span><span id="__span-9-376"><a id="__codelineno-9-376" name="__codelineno-9-376"></a>  All other non-permissive additional terms are considered "further
+</span><span id="__span-9-377"><a id="__codelineno-9-377" name="__codelineno-9-377"></a>restrictions" within the meaning of section 10.  If the Program as you
 </span><span id="__span-9-378"><a id="__codelineno-9-378" name="__codelineno-9-378"></a>received it, or any part of it, contains a notice stating that it is
 </span><span id="__span-9-379"><a id="__codelineno-9-379" name="__codelineno-9-379"></a>governed by this License along with a term that is a further
 </span><span id="__span-9-380"><a id="__codelineno-9-380" name="__codelineno-9-380"></a>restriction, you may remove that term.  If a license document contains
@@ -2740,12 +2745,12 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-9-438"><a id="__codelineno-9-438" name="__codelineno-9-438"></a>propagate that work, subject to this License.  You are not responsible
 </span><span id="__span-9-439"><a id="__codelineno-9-439" name="__codelineno-9-439"></a>for enforcing compliance by third parties with this License.
 </span><span id="__span-9-440"><a id="__codelineno-9-440" name="__codelineno-9-440"></a>
-</span><span id="__span-9-441"><a id="__codelineno-9-441" name="__codelineno-9-441"></a>  An &quot;entity transaction&quot; is a transaction transferring control of an
+</span><span id="__span-9-441"><a id="__codelineno-9-441" name="__codelineno-9-441"></a>  An "entity transaction" is a transaction transferring control of an
 </span><span id="__span-9-442"><a id="__codelineno-9-442" name="__codelineno-9-442"></a>organization, or substantially all assets of one, or subdividing an
 </span><span id="__span-9-443"><a id="__codelineno-9-443" name="__codelineno-9-443"></a>organization, or merging organizations.  If propagation of a covered
 </span><span id="__span-9-444"><a id="__codelineno-9-444" name="__codelineno-9-444"></a>work results from an entity transaction, each party to that
 </span><span id="__span-9-445"><a id="__codelineno-9-445" name="__codelineno-9-445"></a>transaction who receives a copy of the work also receives whatever
-</span><span id="__span-9-446"><a id="__codelineno-9-446" name="__codelineno-9-446"></a>licenses to the work the party&#39;s predecessor in interest had or could
+</span><span id="__span-9-446"><a id="__codelineno-9-446" name="__codelineno-9-446"></a>licenses to the work the party's predecessor in interest had or could
 </span><span id="__span-9-447"><a id="__codelineno-9-447" name="__codelineno-9-447"></a>give under the previous paragraph, plus a right to possession of the
 </span><span id="__span-9-448"><a id="__codelineno-9-448" name="__codelineno-9-448"></a>Corresponding Source of the work from the predecessor in interest, if
 </span><span id="__span-9-449"><a id="__codelineno-9-449" name="__codelineno-9-449"></a>the predecessor has it or can get it with reasonable efforts.
@@ -2760,29 +2765,29 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-9-458"><a id="__codelineno-9-458" name="__codelineno-9-458"></a>
 </span><span id="__span-9-459"><a id="__codelineno-9-459" name="__codelineno-9-459"></a>  11. Patents.
 </span><span id="__span-9-460"><a id="__codelineno-9-460" name="__codelineno-9-460"></a>
-</span><span id="__span-9-461"><a id="__codelineno-9-461" name="__codelineno-9-461"></a>  A &quot;contributor&quot; is a copyright holder who authorizes use under this
+</span><span id="__span-9-461"><a id="__codelineno-9-461" name="__codelineno-9-461"></a>  A "contributor" is a copyright holder who authorizes use under this
 </span><span id="__span-9-462"><a id="__codelineno-9-462" name="__codelineno-9-462"></a>License of the Program or a work on which the Program is based.  The
-</span><span id="__span-9-463"><a id="__codelineno-9-463" name="__codelineno-9-463"></a>work thus licensed is called the contributor&#39;s &quot;contributor version&quot;.
+</span><span id="__span-9-463"><a id="__codelineno-9-463" name="__codelineno-9-463"></a>work thus licensed is called the contributor's "contributor version".
 </span><span id="__span-9-464"><a id="__codelineno-9-464" name="__codelineno-9-464"></a>
-</span><span id="__span-9-465"><a id="__codelineno-9-465" name="__codelineno-9-465"></a>  A contributor&#39;s &quot;essential patent claims&quot; are all patent claims
+</span><span id="__span-9-465"><a id="__codelineno-9-465" name="__codelineno-9-465"></a>  A contributor's "essential patent claims" are all patent claims
 </span><span id="__span-9-466"><a id="__codelineno-9-466" name="__codelineno-9-466"></a>owned or controlled by the contributor, whether already acquired or
 </span><span id="__span-9-467"><a id="__codelineno-9-467" name="__codelineno-9-467"></a>hereafter acquired, that would be infringed by some manner, permitted
 </span><span id="__span-9-468"><a id="__codelineno-9-468" name="__codelineno-9-468"></a>by this License, of making, using, or selling its contributor version,
 </span><span id="__span-9-469"><a id="__codelineno-9-469" name="__codelineno-9-469"></a>but do not include claims that would be infringed only as a
 </span><span id="__span-9-470"><a id="__codelineno-9-470" name="__codelineno-9-470"></a>consequence of further modification of the contributor version.  For
-</span><span id="__span-9-471"><a id="__codelineno-9-471" name="__codelineno-9-471"></a>purposes of this definition, &quot;control&quot; includes the right to grant
+</span><span id="__span-9-471"><a id="__codelineno-9-471" name="__codelineno-9-471"></a>purposes of this definition, "control" includes the right to grant
 </span><span id="__span-9-472"><a id="__codelineno-9-472" name="__codelineno-9-472"></a>patent sublicenses in a manner consistent with the requirements of
 </span><span id="__span-9-473"><a id="__codelineno-9-473" name="__codelineno-9-473"></a>this License.
 </span><span id="__span-9-474"><a id="__codelineno-9-474" name="__codelineno-9-474"></a>
 </span><span id="__span-9-475"><a id="__codelineno-9-475" name="__codelineno-9-475"></a>  Each contributor grants you a non-exclusive, worldwide, royalty-free
-</span><span id="__span-9-476"><a id="__codelineno-9-476" name="__codelineno-9-476"></a>patent license under the contributor&#39;s essential patent claims, to
+</span><span id="__span-9-476"><a id="__codelineno-9-476" name="__codelineno-9-476"></a>patent license under the contributor's essential patent claims, to
 </span><span id="__span-9-477"><a id="__codelineno-9-477" name="__codelineno-9-477"></a>make, use, sell, offer for sale, import and otherwise run, modify and
 </span><span id="__span-9-478"><a id="__codelineno-9-478" name="__codelineno-9-478"></a>propagate the contents of its contributor version.
 </span><span id="__span-9-479"><a id="__codelineno-9-479" name="__codelineno-9-479"></a>
-</span><span id="__span-9-480"><a id="__codelineno-9-480" name="__codelineno-9-480"></a>  In the following three paragraphs, a &quot;patent license&quot; is any express
+</span><span id="__span-9-480"><a id="__codelineno-9-480" name="__codelineno-9-480"></a>  In the following three paragraphs, a "patent license" is any express
 </span><span id="__span-9-481"><a id="__codelineno-9-481" name="__codelineno-9-481"></a>agreement or commitment, however denominated, not to enforce a patent
 </span><span id="__span-9-482"><a id="__codelineno-9-482" name="__codelineno-9-482"></a>(such as an express permission to practice a patent or covenant not to
-</span><span id="__span-9-483"><a id="__codelineno-9-483" name="__codelineno-9-483"></a>sue for patent infringement).  To &quot;grant&quot; such a patent license to a
+</span><span id="__span-9-483"><a id="__codelineno-9-483" name="__codelineno-9-483"></a>sue for patent infringement).  To "grant" such a patent license to a
 </span><span id="__span-9-484"><a id="__codelineno-9-484" name="__codelineno-9-484"></a>party means to make such an agreement or commitment not to enforce a
 </span><span id="__span-9-485"><a id="__codelineno-9-485" name="__codelineno-9-485"></a>patent against the party.
 </span><span id="__span-9-486"><a id="__codelineno-9-486" name="__codelineno-9-486"></a>
@@ -2794,9 +2799,9 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-9-492"><a id="__codelineno-9-492" name="__codelineno-9-492"></a>available, or (2) arrange to deprive yourself of the benefit of the
 </span><span id="__span-9-493"><a id="__codelineno-9-493" name="__codelineno-9-493"></a>patent license for this particular work, or (3) arrange, in a manner
 </span><span id="__span-9-494"><a id="__codelineno-9-494" name="__codelineno-9-494"></a>consistent with the requirements of this License, to extend the patent
-</span><span id="__span-9-495"><a id="__codelineno-9-495" name="__codelineno-9-495"></a>license to downstream recipients.  &quot;Knowingly relying&quot; means you have
+</span><span id="__span-9-495"><a id="__codelineno-9-495" name="__codelineno-9-495"></a>license to downstream recipients.  "Knowingly relying" means you have
 </span><span id="__span-9-496"><a id="__codelineno-9-496" name="__codelineno-9-496"></a>actual knowledge that, but for the patent license, your conveying the
-</span><span id="__span-9-497"><a id="__codelineno-9-497" name="__codelineno-9-497"></a>covered work in a country, or your recipient&#39;s use of the covered work
+</span><span id="__span-9-497"><a id="__codelineno-9-497" name="__codelineno-9-497"></a>covered work in a country, or your recipient's use of the covered work
 </span><span id="__span-9-498"><a id="__codelineno-9-498" name="__codelineno-9-498"></a>in a country, would infringe one or more identifiable patents in that
 </span><span id="__span-9-499"><a id="__codelineno-9-499" name="__codelineno-9-499"></a>country that you have reason to believe are valid.
 </span><span id="__span-9-500"><a id="__codelineno-9-500" name="__codelineno-9-500"></a>
@@ -2808,7 +2813,7 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-9-506"><a id="__codelineno-9-506" name="__codelineno-9-506"></a>you grant is automatically extended to all recipients of the covered
 </span><span id="__span-9-507"><a id="__codelineno-9-507" name="__codelineno-9-507"></a>work and works based on it.
 </span><span id="__span-9-508"><a id="__codelineno-9-508" name="__codelineno-9-508"></a>
-</span><span id="__span-9-509"><a id="__codelineno-9-509" name="__codelineno-9-509"></a>  A patent license is &quot;discriminatory&quot; if it does not include within
+</span><span id="__span-9-509"><a id="__codelineno-9-509" name="__codelineno-9-509"></a>  A patent license is "discriminatory" if it does not include within
 </span><span id="__span-9-510"><a id="__codelineno-9-510" name="__codelineno-9-510"></a>the scope of its coverage, prohibits the exercise of, or is
 </span><span id="__span-9-511"><a id="__codelineno-9-511" name="__codelineno-9-511"></a>conditioned on the non-exercise of one or more of the rights that are
 </span><span id="__span-9-512"><a id="__codelineno-9-512" name="__codelineno-9-512"></a>specifically granted under this License.  You may not convey a covered
@@ -2827,7 +2832,7 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-9-525"><a id="__codelineno-9-525" name="__codelineno-9-525"></a>any implied license or other defenses to infringement that may
 </span><span id="__span-9-526"><a id="__codelineno-9-526" name="__codelineno-9-526"></a>otherwise be available to you under applicable patent law.
 </span><span id="__span-9-527"><a id="__codelineno-9-527" name="__codelineno-9-527"></a>
-</span><span id="__span-9-528"><a id="__codelineno-9-528" name="__codelineno-9-528"></a>  12. No Surrender of Others&#39; Freedom.
+</span><span id="__span-9-528"><a id="__codelineno-9-528" name="__codelineno-9-528"></a>  12. No Surrender of Others' Freedom.
 </span><span id="__span-9-529"><a id="__codelineno-9-529" name="__codelineno-9-529"></a>
 </span><span id="__span-9-530"><a id="__codelineno-9-530" name="__codelineno-9-530"></a>  If conditions are imposed on you (whether by court order, agreement or
 </span><span id="__span-9-531"><a id="__codelineno-9-531" name="__codelineno-9-531"></a>otherwise) that contradict the conditions of this License, they do not
@@ -2869,7 +2874,7 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-9-567"><a id="__codelineno-9-567" name="__codelineno-9-567"></a>
 </span><span id="__span-9-568"><a id="__codelineno-9-568" name="__codelineno-9-568"></a>  Each version is given a distinguishing version number.  If the
 </span><span id="__span-9-569"><a id="__codelineno-9-569" name="__codelineno-9-569"></a>Program specifies that a certain numbered version of the GNU Affero General
-</span><span id="__span-9-570"><a id="__codelineno-9-570" name="__codelineno-9-570"></a>Public License &quot;or any later version&quot; applies to it, you have the
+</span><span id="__span-9-570"><a id="__codelineno-9-570" name="__codelineno-9-570"></a>Public License "or any later version" applies to it, you have the
 </span><span id="__span-9-571"><a id="__codelineno-9-571" name="__codelineno-9-571"></a>option of following the terms and conditions either of that numbered
 </span><span id="__span-9-572"><a id="__codelineno-9-572" name="__codelineno-9-572"></a>version or of any later version published by the Free Software
 </span><span id="__span-9-573"><a id="__codelineno-9-573" name="__codelineno-9-573"></a>Foundation.  If the Program does not specify a version number of the
@@ -2877,7 +2882,7 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-9-575"><a id="__codelineno-9-575" name="__codelineno-9-575"></a>by the Free Software Foundation.
 </span><span id="__span-9-576"><a id="__codelineno-9-576" name="__codelineno-9-576"></a>
 </span><span id="__span-9-577"><a id="__codelineno-9-577" name="__codelineno-9-577"></a>  If the Program specifies that a proxy can decide which future
-</span><span id="__span-9-578"><a id="__codelineno-9-578" name="__codelineno-9-578"></a>versions of the GNU Affero General Public License can be used, that proxy&#39;s
+</span><span id="__span-9-578"><a id="__codelineno-9-578" name="__codelineno-9-578"></a>versions of the GNU Affero General Public License can be used, that proxy's
 </span><span id="__span-9-579"><a id="__codelineno-9-579" name="__codelineno-9-579"></a>public statement of acceptance of a version permanently authorizes you
 </span><span id="__span-9-580"><a id="__codelineno-9-580" name="__codelineno-9-580"></a>to choose that version for the Program.
 </span><span id="__span-9-581"><a id="__codelineno-9-581" name="__codelineno-9-581"></a>
@@ -2890,7 +2895,7 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-9-588"><a id="__codelineno-9-588" name="__codelineno-9-588"></a>
 </span><span id="__span-9-589"><a id="__codelineno-9-589" name="__codelineno-9-589"></a>  THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY
 </span><span id="__span-9-590"><a id="__codelineno-9-590" name="__codelineno-9-590"></a>APPLICABLE LAW.  EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT
-</span><span id="__span-9-591"><a id="__codelineno-9-591" name="__codelineno-9-591"></a>HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM &quot;AS IS&quot; WITHOUT WARRANTY
+</span><span id="__span-9-591"><a id="__codelineno-9-591" name="__codelineno-9-591"></a>HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM "AS IS" WITHOUT WARRANTY
 </span><span id="__span-9-592"><a id="__codelineno-9-592" name="__codelineno-9-592"></a>OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO,
 </span><span id="__span-9-593"><a id="__codelineno-9-593" name="__codelineno-9-593"></a>THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
 </span><span id="__span-9-594"><a id="__codelineno-9-594" name="__codelineno-9-594"></a>PURPOSE.  THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM
@@ -2929,9 +2934,9 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-9-627"><a id="__codelineno-9-627" name="__codelineno-9-627"></a>  To do so, attach the following notices to the program.  It is safest
 </span><span id="__span-9-628"><a id="__codelineno-9-628" name="__codelineno-9-628"></a>to attach them to the start of each source file to most effectively
 </span><span id="__span-9-629"><a id="__codelineno-9-629" name="__codelineno-9-629"></a>state the exclusion of warranty; and each file should have at least
-</span><span id="__span-9-630"><a id="__codelineno-9-630" name="__codelineno-9-630"></a>the &quot;copyright&quot; line and a pointer to where the full notice is found.
+</span><span id="__span-9-630"><a id="__codelineno-9-630" name="__codelineno-9-630"></a>the "copyright" line and a pointer to where the full notice is found.
 </span><span id="__span-9-631"><a id="__codelineno-9-631" name="__codelineno-9-631"></a>
-</span><span id="__span-9-632"><a id="__codelineno-9-632" name="__codelineno-9-632"></a>    &lt;one line to give the program&#39;s name and a brief idea of what it does.&gt;
+</span><span id="__span-9-632"><a id="__codelineno-9-632" name="__codelineno-9-632"></a>    &lt;one line to give the program's name and a brief idea of what it does.&gt;
 </span><span id="__span-9-633"><a id="__codelineno-9-633" name="__codelineno-9-633"></a>    Copyright (C) &lt;year&gt;  &lt;name of author&gt;
 </span><span id="__span-9-634"><a id="__codelineno-9-634" name="__codelineno-9-634"></a>
 </span><span id="__span-9-635"><a id="__codelineno-9-635" name="__codelineno-9-635"></a>    This program is free software: you can redistribute it and/or modify
@@ -2952,13 +2957,13 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-9-650"><a id="__codelineno-9-650" name="__codelineno-9-650"></a>  If your software can interact with users remotely through a computer
 </span><span id="__span-9-651"><a id="__codelineno-9-651" name="__codelineno-9-651"></a>network, you should also make sure that it provides a way for users to
 </span><span id="__span-9-652"><a id="__codelineno-9-652" name="__codelineno-9-652"></a>get its source.  For example, if your program is a web application, its
-</span><span id="__span-9-653"><a id="__codelineno-9-653" name="__codelineno-9-653"></a>interface could display a &quot;Source&quot; link that leads users to an archive
+</span><span id="__span-9-653"><a id="__codelineno-9-653" name="__codelineno-9-653"></a>interface could display a "Source" link that leads users to an archive
 </span><span id="__span-9-654"><a id="__codelineno-9-654" name="__codelineno-9-654"></a>of the code.  There are many ways you could offer source, and different
 </span><span id="__span-9-655"><a id="__codelineno-9-655" name="__codelineno-9-655"></a>solutions will be better for different programs; see section 13 for the
 </span><span id="__span-9-656"><a id="__codelineno-9-656" name="__codelineno-9-656"></a>specific requirements.
 </span><span id="__span-9-657"><a id="__codelineno-9-657" name="__codelineno-9-657"></a>
 </span><span id="__span-9-658"><a id="__codelineno-9-658" name="__codelineno-9-658"></a>  You should also get your employer (if you work as a programmer) or school,
-</span><span id="__span-9-659"><a id="__codelineno-9-659" name="__codelineno-9-659"></a>if any, to sign a &quot;copyright disclaimer&quot; for the program, if necessary.
+</span><span id="__span-9-659"><a id="__codelineno-9-659" name="__codelineno-9-659"></a>if any, to sign a "copyright disclaimer" for the program, if necessary.
 </span><span id="__span-9-660"><a id="__codelineno-9-660" name="__codelineno-9-660"></a>For more information on this, and how to apply and follow the GNU AGPL, see
 </span><span id="__span-9-661"><a id="__codelineno-9-661" name="__codelineno-9-661"></a>&lt;https://www.gnu.org/licenses/&gt;.
 </span></code></pre></div></td></tr></table></div>
@@ -3317,7 +3322,7 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-10-13"><a id="__codelineno-10-13" name="__codelineno-10-13"></a>License is intended to guarantee your freedom to share and change free
 </span><span id="__span-10-14"><a id="__codelineno-10-14" name="__codelineno-10-14"></a>software--to make sure the software is free for all its users.  This
 </span><span id="__span-10-15"><a id="__codelineno-10-15" name="__codelineno-10-15"></a>General Public License applies to most of the Free Software
-</span><span id="__span-10-16"><a id="__codelineno-10-16" name="__codelineno-10-16"></a>Foundation&#39;s software and to any other program whose authors commit to
+</span><span id="__span-10-16"><a id="__codelineno-10-16" name="__codelineno-10-16"></a>Foundation's software and to any other program whose authors commit to
 </span><span id="__span-10-17"><a id="__codelineno-10-17" name="__codelineno-10-17"></a>using it.  (Some other Free Software Foundation software is covered by
 </span><span id="__span-10-18"><a id="__codelineno-10-18" name="__codelineno-10-18"></a>the GNU Lesser General Public License instead.)  You can apply it to
 </span><span id="__span-10-19"><a id="__codelineno-10-19" name="__codelineno-10-19"></a>your programs, too.
@@ -3344,18 +3349,18 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-10-40"><a id="__codelineno-10-40" name="__codelineno-10-40"></a>(2) offer you this license which gives you legal permission to copy,
 </span><span id="__span-10-41"><a id="__codelineno-10-41" name="__codelineno-10-41"></a>distribute and/or modify the software.
 </span><span id="__span-10-42"><a id="__codelineno-10-42" name="__codelineno-10-42"></a>
-</span><span id="__span-10-43"><a id="__codelineno-10-43" name="__codelineno-10-43"></a>  Also, for each author&#39;s protection and ours, we want to make certain
+</span><span id="__span-10-43"><a id="__codelineno-10-43" name="__codelineno-10-43"></a>  Also, for each author's protection and ours, we want to make certain
 </span><span id="__span-10-44"><a id="__codelineno-10-44" name="__codelineno-10-44"></a>that everyone understands that there is no warranty for this free
 </span><span id="__span-10-45"><a id="__codelineno-10-45" name="__codelineno-10-45"></a>software.  If the software is modified by someone else and passed on, we
 </span><span id="__span-10-46"><a id="__codelineno-10-46" name="__codelineno-10-46"></a>want its recipients to know that what they have is not the original, so
 </span><span id="__span-10-47"><a id="__codelineno-10-47" name="__codelineno-10-47"></a>that any problems introduced by others will not reflect on the original
-</span><span id="__span-10-48"><a id="__codelineno-10-48" name="__codelineno-10-48"></a>authors&#39; reputations.
+</span><span id="__span-10-48"><a id="__codelineno-10-48" name="__codelineno-10-48"></a>authors' reputations.
 </span><span id="__span-10-49"><a id="__codelineno-10-49" name="__codelineno-10-49"></a>
 </span><span id="__span-10-50"><a id="__codelineno-10-50" name="__codelineno-10-50"></a>  Finally, any free program is threatened constantly by software
 </span><span id="__span-10-51"><a id="__codelineno-10-51" name="__codelineno-10-51"></a>patents.  We wish to avoid the danger that redistributors of a free
 </span><span id="__span-10-52"><a id="__codelineno-10-52" name="__codelineno-10-52"></a>program will individually obtain patent licenses, in effect making the
 </span><span id="__span-10-53"><a id="__codelineno-10-53" name="__codelineno-10-53"></a>program proprietary.  To prevent this, we have made it clear that any
-</span><span id="__span-10-54"><a id="__codelineno-10-54" name="__codelineno-10-54"></a>patent must be licensed for everyone&#39;s free use or not licensed at all.
+</span><span id="__span-10-54"><a id="__codelineno-10-54" name="__codelineno-10-54"></a>patent must be licensed for everyone's free use or not licensed at all.
 </span><span id="__span-10-55"><a id="__codelineno-10-55" name="__codelineno-10-55"></a>
 </span><span id="__span-10-56"><a id="__codelineno-10-56" name="__codelineno-10-56"></a>  The precise terms and conditions for copying, distribution and
 </span><span id="__span-10-57"><a id="__codelineno-10-57" name="__codelineno-10-57"></a>modification follow.
@@ -3365,13 +3370,13 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-10-61"><a id="__codelineno-10-61" name="__codelineno-10-61"></a>
 </span><span id="__span-10-62"><a id="__codelineno-10-62" name="__codelineno-10-62"></a>  0. This License applies to any program or other work which contains
 </span><span id="__span-10-63"><a id="__codelineno-10-63" name="__codelineno-10-63"></a>a notice placed by the copyright holder saying it may be distributed
-</span><span id="__span-10-64"><a id="__codelineno-10-64" name="__codelineno-10-64"></a>under the terms of this General Public License.  The &quot;Program&quot;, below,
-</span><span id="__span-10-65"><a id="__codelineno-10-65" name="__codelineno-10-65"></a>refers to any such program or work, and a &quot;work based on the Program&quot;
+</span><span id="__span-10-64"><a id="__codelineno-10-64" name="__codelineno-10-64"></a>under the terms of this General Public License.  The "Program", below,
+</span><span id="__span-10-65"><a id="__codelineno-10-65" name="__codelineno-10-65"></a>refers to any such program or work, and a "work based on the Program"
 </span><span id="__span-10-66"><a id="__codelineno-10-66" name="__codelineno-10-66"></a>means either the Program or any derivative work under copyright law:
 </span><span id="__span-10-67"><a id="__codelineno-10-67" name="__codelineno-10-67"></a>that is to say, a work containing the Program or a portion of it,
 </span><span id="__span-10-68"><a id="__codelineno-10-68" name="__codelineno-10-68"></a>either verbatim or with modifications and/or translated into another
 </span><span id="__span-10-69"><a id="__codelineno-10-69" name="__codelineno-10-69"></a>language.  (Hereinafter, translation is included without limitation in
-</span><span id="__span-10-70"><a id="__codelineno-10-70" name="__codelineno-10-70"></a>the term &quot;modification&quot;.)  Each licensee is addressed as &quot;you&quot;.
+</span><span id="__span-10-70"><a id="__codelineno-10-70" name="__codelineno-10-70"></a>the term "modification".)  Each licensee is addressed as "you".
 </span><span id="__span-10-71"><a id="__codelineno-10-71" name="__codelineno-10-71"></a>
 </span><span id="__span-10-72"><a id="__codelineno-10-72" name="__codelineno-10-72"></a>Activities other than copying, distribution and modification are not
 </span><span id="__span-10-73"><a id="__codelineno-10-73" name="__codelineno-10-73"></a>covered by this License; they are outside its scope.  The act of
@@ -3380,7 +3385,7 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-10-76"><a id="__codelineno-10-76" name="__codelineno-10-76"></a>Program (independent of having been made by running the Program).
 </span><span id="__span-10-77"><a id="__codelineno-10-77" name="__codelineno-10-77"></a>Whether that is true depends on what the Program does.
 </span><span id="__span-10-78"><a id="__codelineno-10-78" name="__codelineno-10-78"></a>
-</span><span id="__span-10-79"><a id="__codelineno-10-79" name="__codelineno-10-79"></a>  1. You may copy and distribute verbatim copies of the Program&#39;s
+</span><span id="__span-10-79"><a id="__codelineno-10-79" name="__codelineno-10-79"></a>  1. You may copy and distribute verbatim copies of the Program's
 </span><span id="__span-10-80"><a id="__codelineno-10-80" name="__codelineno-10-80"></a>source code as you receive it, in any medium, provided that you
 </span><span id="__span-10-81"><a id="__codelineno-10-81" name="__codelineno-10-81"></a>conspicuously and appropriately publish on each copy an appropriate
 </span><span id="__span-10-82"><a id="__codelineno-10-82" name="__codelineno-10-82"></a>copyright notice and disclaimer of warranty; keep intact all the
@@ -3494,7 +3499,7 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-10-190"><a id="__codelineno-10-190" name="__codelineno-10-190"></a>Program), the recipient automatically receives a license from the
 </span><span id="__span-10-191"><a id="__codelineno-10-191" name="__codelineno-10-191"></a>original licensor to copy, distribute or modify the Program subject to
 </span><span id="__span-10-192"><a id="__codelineno-10-192" name="__codelineno-10-192"></a>these terms and conditions.  You may not impose any further
-</span><span id="__span-10-193"><a id="__codelineno-10-193" name="__codelineno-10-193"></a>restrictions on the recipients&#39; exercise of the rights granted herein.
+</span><span id="__span-10-193"><a id="__codelineno-10-193" name="__codelineno-10-193"></a>restrictions on the recipients' exercise of the rights granted herein.
 </span><span id="__span-10-194"><a id="__codelineno-10-194" name="__codelineno-10-194"></a>You are not responsible for enforcing compliance by third parties to
 </span><span id="__span-10-195"><a id="__codelineno-10-195" name="__codelineno-10-195"></a>this License.
 </span><span id="__span-10-196"><a id="__codelineno-10-196" name="__codelineno-10-196"></a>
@@ -3544,8 +3549,8 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-10-240"><a id="__codelineno-10-240" name="__codelineno-10-240"></a>address new problems or concerns.
 </span><span id="__span-10-241"><a id="__codelineno-10-241" name="__codelineno-10-241"></a>
 </span><span id="__span-10-242"><a id="__codelineno-10-242" name="__codelineno-10-242"></a>Each version is given a distinguishing version number.  If the Program
-</span><span id="__span-10-243"><a id="__codelineno-10-243" name="__codelineno-10-243"></a>specifies a version number of this License which applies to it and &quot;any
-</span><span id="__span-10-244"><a id="__codelineno-10-244" name="__codelineno-10-244"></a>later version&quot;, you have the option of following the terms and conditions
+</span><span id="__span-10-243"><a id="__codelineno-10-243" name="__codelineno-10-243"></a>specifies a version number of this License which applies to it and "any
+</span><span id="__span-10-244"><a id="__codelineno-10-244" name="__codelineno-10-244"></a>later version", you have the option of following the terms and conditions
 </span><span id="__span-10-245"><a id="__codelineno-10-245" name="__codelineno-10-245"></a>either of that version or of any later version published by the Free
 </span><span id="__span-10-246"><a id="__codelineno-10-246" name="__codelineno-10-246"></a>Software Foundation.  If the Program does not specify a version number of
 </span><span id="__span-10-247"><a id="__codelineno-10-247" name="__codelineno-10-247"></a>this License, you may choose any version ever published by the Free Software
@@ -3564,7 +3569,7 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-10-260"><a id="__codelineno-10-260" name="__codelineno-10-260"></a>  11. BECAUSE THE PROGRAM IS LICENSED FREE OF CHARGE, THERE IS NO WARRANTY
 </span><span id="__span-10-261"><a id="__codelineno-10-261" name="__codelineno-10-261"></a>FOR THE PROGRAM, TO THE EXTENT PERMITTED BY APPLICABLE LAW.  EXCEPT WHEN
 </span><span id="__span-10-262"><a id="__codelineno-10-262" name="__codelineno-10-262"></a>OTHERWISE STATED IN WRITING THE COPYRIGHT HOLDERS AND/OR OTHER PARTIES
-</span><span id="__span-10-263"><a id="__codelineno-10-263" name="__codelineno-10-263"></a>PROVIDE THE PROGRAM &quot;AS IS&quot; WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESSED
+</span><span id="__span-10-263"><a id="__codelineno-10-263" name="__codelineno-10-263"></a>PROVIDE THE PROGRAM "AS IS" WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESSED
 </span><span id="__span-10-264"><a id="__codelineno-10-264" name="__codelineno-10-264"></a>OR IMPLIED, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
 </span><span id="__span-10-265"><a id="__codelineno-10-265" name="__codelineno-10-265"></a>MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.  THE ENTIRE RISK AS
 </span><span id="__span-10-266"><a id="__codelineno-10-266" name="__codelineno-10-266"></a>TO THE QUALITY AND PERFORMANCE OF THE PROGRAM IS WITH YOU.  SHOULD THE
@@ -3592,9 +3597,9 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-10-288"><a id="__codelineno-10-288" name="__codelineno-10-288"></a>  To do so, attach the following notices to the program.  It is safest
 </span><span id="__span-10-289"><a id="__codelineno-10-289" name="__codelineno-10-289"></a>to attach them to the start of each source file to most effectively
 </span><span id="__span-10-290"><a id="__codelineno-10-290" name="__codelineno-10-290"></a>convey the exclusion of warranty; and each file should have at least
-</span><span id="__span-10-291"><a id="__codelineno-10-291" name="__codelineno-10-291"></a>the &quot;copyright&quot; line and a pointer to where the full notice is found.
+</span><span id="__span-10-291"><a id="__codelineno-10-291" name="__codelineno-10-291"></a>the "copyright" line and a pointer to where the full notice is found.
 </span><span id="__span-10-292"><a id="__codelineno-10-292" name="__codelineno-10-292"></a>
-</span><span id="__span-10-293"><a id="__codelineno-10-293" name="__codelineno-10-293"></a>    &lt;one line to give the program&#39;s name and a brief idea of what it does.&gt;
+</span><span id="__span-10-293"><a id="__codelineno-10-293" name="__codelineno-10-293"></a>    &lt;one line to give the program's name and a brief idea of what it does.&gt;
 </span><span id="__span-10-294"><a id="__codelineno-10-294" name="__codelineno-10-294"></a>    Copyright (C) &lt;year&gt;  &lt;name of author&gt;
 </span><span id="__span-10-295"><a id="__codelineno-10-295" name="__codelineno-10-295"></a>
 </span><span id="__span-10-296"><a id="__codelineno-10-296" name="__codelineno-10-296"></a>    This program is free software; you can redistribute it and/or modify
@@ -3617,21 +3622,21 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-10-313"><a id="__codelineno-10-313" name="__codelineno-10-313"></a>when it starts in an interactive mode:
 </span><span id="__span-10-314"><a id="__codelineno-10-314" name="__codelineno-10-314"></a>
 </span><span id="__span-10-315"><a id="__codelineno-10-315" name="__codelineno-10-315"></a>    Gnomovision version 69, Copyright (C) year name of author
-</span><span id="__span-10-316"><a id="__codelineno-10-316" name="__codelineno-10-316"></a>    Gnomovision comes with ABSOLUTELY NO WARRANTY; for details type `show w&#39;.
+</span><span id="__span-10-316"><a id="__codelineno-10-316" name="__codelineno-10-316"></a>    Gnomovision comes with ABSOLUTELY NO WARRANTY; for details type `show w'.
 </span><span id="__span-10-317"><a id="__codelineno-10-317" name="__codelineno-10-317"></a>    This is free software, and you are welcome to redistribute it
-</span><span id="__span-10-318"><a id="__codelineno-10-318" name="__codelineno-10-318"></a>    under certain conditions; type `show c&#39; for details.
+</span><span id="__span-10-318"><a id="__codelineno-10-318" name="__codelineno-10-318"></a>    under certain conditions; type `show c' for details.
 </span><span id="__span-10-319"><a id="__codelineno-10-319" name="__codelineno-10-319"></a>
-</span><span id="__span-10-320"><a id="__codelineno-10-320" name="__codelineno-10-320"></a>The hypothetical commands `show w&#39; and `show c&#39; should show the appropriate
+</span><span id="__span-10-320"><a id="__codelineno-10-320" name="__codelineno-10-320"></a>The hypothetical commands `show w' and `show c' should show the appropriate
 </span><span id="__span-10-321"><a id="__codelineno-10-321" name="__codelineno-10-321"></a>parts of the General Public License.  Of course, the commands you use may
-</span><span id="__span-10-322"><a id="__codelineno-10-322" name="__codelineno-10-322"></a>be called something other than `show w&#39; and `show c&#39;; they could even be
+</span><span id="__span-10-322"><a id="__codelineno-10-322" name="__codelineno-10-322"></a>be called something other than `show w' and `show c'; they could even be
 </span><span id="__span-10-323"><a id="__codelineno-10-323" name="__codelineno-10-323"></a>mouse-clicks or menu items--whatever suits your program.
 </span><span id="__span-10-324"><a id="__codelineno-10-324" name="__codelineno-10-324"></a>
 </span><span id="__span-10-325"><a id="__codelineno-10-325" name="__codelineno-10-325"></a>You should also get your employer (if you work as a programmer) or your
-</span><span id="__span-10-326"><a id="__codelineno-10-326" name="__codelineno-10-326"></a>school, if any, to sign a &quot;copyright disclaimer&quot; for the program, if
+</span><span id="__span-10-326"><a id="__codelineno-10-326" name="__codelineno-10-326"></a>school, if any, to sign a "copyright disclaimer" for the program, if
 </span><span id="__span-10-327"><a id="__codelineno-10-327" name="__codelineno-10-327"></a>necessary.  Here is a sample; alter the names:
 </span><span id="__span-10-328"><a id="__codelineno-10-328" name="__codelineno-10-328"></a>
 </span><span id="__span-10-329"><a id="__codelineno-10-329" name="__codelineno-10-329"></a>  Yoyodyne, Inc., hereby disclaims all copyright interest in the program
-</span><span id="__span-10-330"><a id="__codelineno-10-330" name="__codelineno-10-330"></a>  `Gnomovision&#39; (which makes passes at compilers) written by James Hacker.
+</span><span id="__span-10-330"><a id="__codelineno-10-330" name="__codelineno-10-330"></a>  `Gnomovision' (which makes passes at compilers) written by James Hacker.
 </span><span id="__span-10-331"><a id="__codelineno-10-331" name="__codelineno-10-331"></a>
 </span><span id="__span-10-332"><a id="__codelineno-10-332" name="__codelineno-10-332"></a>  &lt;signature of Ty Coon&gt;, 1 April 1989
 </span><span id="__span-10-333"><a id="__codelineno-10-333" name="__codelineno-10-333"></a>  Ty Coon, President of Vice
@@ -3699,7 +3704,7 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-11-21"><a id="__codelineno-11-21" name="__codelineno-11-21"></a>   contributors may be used to endorse or promote products derived from
 </span><span id="__span-11-22"><a id="__codelineno-11-22" name="__codelineno-11-22"></a>   this software without specific prior written permission.
 </span><span id="__span-11-23"><a id="__codelineno-11-23" name="__codelineno-11-23"></a>
-</span><span id="__span-11-24"><a id="__codelineno-11-24" name="__codelineno-11-24"></a>THIS SOFTWARE IS PROVIDED BY COPYRIGHT HOLDER &quot;AS IS&quot; AND ANY EXPRESS OR
+</span><span id="__span-11-24"><a id="__codelineno-11-24" name="__codelineno-11-24"></a>THIS SOFTWARE IS PROVIDED BY COPYRIGHT HOLDER "AS IS" AND ANY EXPRESS OR
 </span><span id="__span-11-25"><a id="__codelineno-11-25" name="__codelineno-11-25"></a>IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
 </span><span id="__span-11-26"><a id="__codelineno-11-26" name="__codelineno-11-26"></a>MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO
 </span><span id="__span-11-27"><a id="__codelineno-11-27" name="__codelineno-11-27"></a>EVENT SHALL COPYRIGHT HOLDER BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
@@ -3737,7 +3742,7 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3"></a>Copyright (c) 2022-Present, CHANfiG Contributors
 </span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4"></a>
 </span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5"></a>Permission is hereby granted, free of charge, to any person obtaining a copy
-</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6"></a>of this software and associated documentation files (the &quot;Software&quot;), to deal
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6"></a>of this software and associated documentation files (the "Software"), to deal
 </span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7"></a>in the Software without restriction, including without limitation the rights
 </span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8"></a>to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 </span><span id="__span-12-9"><a id="__codelineno-12-9" name="__codelineno-12-9"></a>copies of the Software, and to permit persons to whom the Software is
@@ -3746,7 +3751,7 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-12-12"><a id="__codelineno-12-12" name="__codelineno-12-12"></a>The above copyright notice and this permission notice shall be included in all
 </span><span id="__span-12-13"><a id="__codelineno-12-13" name="__codelineno-12-13"></a>copies or substantial portions of the Software.
 </span><span id="__span-12-14"><a id="__codelineno-12-14" name="__codelineno-12-14"></a>
-</span><span id="__span-12-15"><a id="__codelineno-12-15" name="__codelineno-12-15"></a>THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+</span><span id="__span-12-15"><a id="__codelineno-12-15" name="__codelineno-12-15"></a>THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 </span><span id="__span-12-16"><a id="__codelineno-12-16" name="__codelineno-12-16"></a>IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 </span><span id="__span-12-17"><a id="__codelineno-12-17" name="__codelineno-12-17"></a>FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 </span><span id="__span-12-18"><a id="__codelineno-12-18" name="__codelineno-12-18"></a>AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
@@ -3964,38 +3969,38 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6"></a>
 </span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7"></a>   1. Definitions.
 </span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8"></a>
-</span><span id="__span-13-9"><a id="__codelineno-13-9" name="__codelineno-13-9"></a>      &quot;License&quot; shall mean the terms and conditions for use, reproduction,
+</span><span id="__span-13-9"><a id="__codelineno-13-9" name="__codelineno-13-9"></a>      "License" shall mean the terms and conditions for use, reproduction,
 </span><span id="__span-13-10"><a id="__codelineno-13-10" name="__codelineno-13-10"></a>      and distribution as defined by Sections 1 through 9 of this document.
 </span><span id="__span-13-11"><a id="__codelineno-13-11" name="__codelineno-13-11"></a>
-</span><span id="__span-13-12"><a id="__codelineno-13-12" name="__codelineno-13-12"></a>      &quot;Licensor&quot; shall mean the copyright owner or entity authorized by
+</span><span id="__span-13-12"><a id="__codelineno-13-12" name="__codelineno-13-12"></a>      "Licensor" shall mean the copyright owner or entity authorized by
 </span><span id="__span-13-13"><a id="__codelineno-13-13" name="__codelineno-13-13"></a>      the copyright owner that is granting the License.
 </span><span id="__span-13-14"><a id="__codelineno-13-14" name="__codelineno-13-14"></a>
-</span><span id="__span-13-15"><a id="__codelineno-13-15" name="__codelineno-13-15"></a>      &quot;Legal Entity&quot; shall mean the union of the acting entity and all
+</span><span id="__span-13-15"><a id="__codelineno-13-15" name="__codelineno-13-15"></a>      "Legal Entity" shall mean the union of the acting entity and all
 </span><span id="__span-13-16"><a id="__codelineno-13-16" name="__codelineno-13-16"></a>      other entities that control, are controlled by, or are under common
 </span><span id="__span-13-17"><a id="__codelineno-13-17" name="__codelineno-13-17"></a>      control with that entity. For the purposes of this definition,
-</span><span id="__span-13-18"><a id="__codelineno-13-18" name="__codelineno-13-18"></a>      &quot;control&quot; means (i) the power, direct or indirect, to cause the
+</span><span id="__span-13-18"><a id="__codelineno-13-18" name="__codelineno-13-18"></a>      "control" means (i) the power, direct or indirect, to cause the
 </span><span id="__span-13-19"><a id="__codelineno-13-19" name="__codelineno-13-19"></a>      direction or management of such entity, whether by contract or
 </span><span id="__span-13-20"><a id="__codelineno-13-20" name="__codelineno-13-20"></a>      otherwise, or (ii) ownership of fifty percent (50%) or more of the
 </span><span id="__span-13-21"><a id="__codelineno-13-21" name="__codelineno-13-21"></a>      outstanding shares, or (iii) beneficial ownership of such entity.
 </span><span id="__span-13-22"><a id="__codelineno-13-22" name="__codelineno-13-22"></a>
-</span><span id="__span-13-23"><a id="__codelineno-13-23" name="__codelineno-13-23"></a>      &quot;You&quot; (or &quot;Your&quot;) shall mean an individual or Legal Entity
+</span><span id="__span-13-23"><a id="__codelineno-13-23" name="__codelineno-13-23"></a>      "You" (or "Your") shall mean an individual or Legal Entity
 </span><span id="__span-13-24"><a id="__codelineno-13-24" name="__codelineno-13-24"></a>      exercising permissions granted by this License.
 </span><span id="__span-13-25"><a id="__codelineno-13-25" name="__codelineno-13-25"></a>
-</span><span id="__span-13-26"><a id="__codelineno-13-26" name="__codelineno-13-26"></a>      &quot;Source&quot; form shall mean the preferred form for making modifications,
+</span><span id="__span-13-26"><a id="__codelineno-13-26" name="__codelineno-13-26"></a>      "Source" form shall mean the preferred form for making modifications,
 </span><span id="__span-13-27"><a id="__codelineno-13-27" name="__codelineno-13-27"></a>      including but not limited to software source code, documentation
 </span><span id="__span-13-28"><a id="__codelineno-13-28" name="__codelineno-13-28"></a>      source, and configuration files.
 </span><span id="__span-13-29"><a id="__codelineno-13-29" name="__codelineno-13-29"></a>
-</span><span id="__span-13-30"><a id="__codelineno-13-30" name="__codelineno-13-30"></a>      &quot;Object&quot; form shall mean any form resulting from mechanical
+</span><span id="__span-13-30"><a id="__codelineno-13-30" name="__codelineno-13-30"></a>      "Object" form shall mean any form resulting from mechanical
 </span><span id="__span-13-31"><a id="__codelineno-13-31" name="__codelineno-13-31"></a>      transformation or translation of a Source form, including but
 </span><span id="__span-13-32"><a id="__codelineno-13-32" name="__codelineno-13-32"></a>      not limited to compiled object code, generated documentation,
 </span><span id="__span-13-33"><a id="__codelineno-13-33" name="__codelineno-13-33"></a>      and conversions to other media types.
 </span><span id="__span-13-34"><a id="__codelineno-13-34" name="__codelineno-13-34"></a>
-</span><span id="__span-13-35"><a id="__codelineno-13-35" name="__codelineno-13-35"></a>      &quot;Work&quot; shall mean the work of authorship, whether in Source or
+</span><span id="__span-13-35"><a id="__codelineno-13-35" name="__codelineno-13-35"></a>      "Work" shall mean the work of authorship, whether in Source or
 </span><span id="__span-13-36"><a id="__codelineno-13-36" name="__codelineno-13-36"></a>      Object form, made available under the License, as indicated by a
 </span><span id="__span-13-37"><a id="__codelineno-13-37" name="__codelineno-13-37"></a>      copyright notice that is included in or attached to the work
 </span><span id="__span-13-38"><a id="__codelineno-13-38" name="__codelineno-13-38"></a>      (an example is provided in the Appendix below).
 </span><span id="__span-13-39"><a id="__codelineno-13-39" name="__codelineno-13-39"></a>
-</span><span id="__span-13-40"><a id="__codelineno-13-40" name="__codelineno-13-40"></a>      &quot;Derivative Works&quot; shall mean any work, whether in Source or Object
+</span><span id="__span-13-40"><a id="__codelineno-13-40" name="__codelineno-13-40"></a>      "Derivative Works" shall mean any work, whether in Source or Object
 </span><span id="__span-13-41"><a id="__codelineno-13-41" name="__codelineno-13-41"></a>      form, that is based on (or derived from) the Work and for which the
 </span><span id="__span-13-42"><a id="__codelineno-13-42" name="__codelineno-13-42"></a>      editorial revisions, annotations, elaborations, or other modifications
 </span><span id="__span-13-43"><a id="__codelineno-13-43" name="__codelineno-13-43"></a>      represent, as a whole, an original work of authorship. For the purposes
@@ -4003,21 +4008,21 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-13-45"><a id="__codelineno-13-45" name="__codelineno-13-45"></a>      separable from, or merely link (or bind by name) to the interfaces of,
 </span><span id="__span-13-46"><a id="__codelineno-13-46" name="__codelineno-13-46"></a>      the Work and Derivative Works thereof.
 </span><span id="__span-13-47"><a id="__codelineno-13-47" name="__codelineno-13-47"></a>
-</span><span id="__span-13-48"><a id="__codelineno-13-48" name="__codelineno-13-48"></a>      &quot;Contribution&quot; shall mean any work of authorship, including
+</span><span id="__span-13-48"><a id="__codelineno-13-48" name="__codelineno-13-48"></a>      "Contribution" shall mean any work of authorship, including
 </span><span id="__span-13-49"><a id="__codelineno-13-49" name="__codelineno-13-49"></a>      the original version of the Work and any modifications or additions
 </span><span id="__span-13-50"><a id="__codelineno-13-50" name="__codelineno-13-50"></a>      to that Work or Derivative Works thereof, that is intentionally
 </span><span id="__span-13-51"><a id="__codelineno-13-51" name="__codelineno-13-51"></a>      submitted to Licensor for inclusion in the Work by the copyright owner
 </span><span id="__span-13-52"><a id="__codelineno-13-52" name="__codelineno-13-52"></a>      or by an individual or Legal Entity authorized to submit on behalf of
-</span><span id="__span-13-53"><a id="__codelineno-13-53" name="__codelineno-13-53"></a>      the copyright owner. For the purposes of this definition, &quot;submitted&quot;
+</span><span id="__span-13-53"><a id="__codelineno-13-53" name="__codelineno-13-53"></a>      the copyright owner. For the purposes of this definition, "submitted"
 </span><span id="__span-13-54"><a id="__codelineno-13-54" name="__codelineno-13-54"></a>      means any form of electronic, verbal, or written communication sent
 </span><span id="__span-13-55"><a id="__codelineno-13-55" name="__codelineno-13-55"></a>      to the Licensor or its representatives, including but not limited to
 </span><span id="__span-13-56"><a id="__codelineno-13-56" name="__codelineno-13-56"></a>      communication on electronic mailing lists, source code control systems,
 </span><span id="__span-13-57"><a id="__codelineno-13-57" name="__codelineno-13-57"></a>      and issue tracking systems that are managed by, or on behalf of, the
 </span><span id="__span-13-58"><a id="__codelineno-13-58" name="__codelineno-13-58"></a>      Licensor for the purpose of discussing and improving the Work, but
 </span><span id="__span-13-59"><a id="__codelineno-13-59" name="__codelineno-13-59"></a>      excluding communication that is conspicuously marked or otherwise
-</span><span id="__span-13-60"><a id="__codelineno-13-60" name="__codelineno-13-60"></a>      designated in writing by the copyright owner as &quot;Not a Contribution.&quot;
+</span><span id="__span-13-60"><a id="__codelineno-13-60" name="__codelineno-13-60"></a>      designated in writing by the copyright owner as "Not a Contribution."
 </span><span id="__span-13-61"><a id="__codelineno-13-61" name="__codelineno-13-61"></a>
-</span><span id="__span-13-62"><a id="__codelineno-13-62" name="__codelineno-13-62"></a>      &quot;Contributor&quot; shall mean Licensor and any individual or Legal Entity
+</span><span id="__span-13-62"><a id="__codelineno-13-62" name="__codelineno-13-62"></a>      "Contributor" shall mean Licensor and any individual or Legal Entity
 </span><span id="__span-13-63"><a id="__codelineno-13-63" name="__codelineno-13-63"></a>      on behalf of whom a Contribution has been received by Licensor and
 </span><span id="__span-13-64"><a id="__codelineno-13-64" name="__codelineno-13-64"></a>      subsequently incorporated within the Work.
 </span><span id="__span-13-65"><a id="__codelineno-13-65" name="__codelineno-13-65"></a>
@@ -4061,7 +4066,7 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-13-103"><a id="__codelineno-13-103" name="__codelineno-13-103"></a>          excluding those notices that do not pertain to any part of
 </span><span id="__span-13-104"><a id="__codelineno-13-104" name="__codelineno-13-104"></a>          the Derivative Works; and
 </span><span id="__span-13-105"><a id="__codelineno-13-105" name="__codelineno-13-105"></a>
-</span><span id="__span-13-106"><a id="__codelineno-13-106" name="__codelineno-13-106"></a>      (d) If the Work includes a &quot;NOTICE&quot; text file as part of its
+</span><span id="__span-13-106"><a id="__codelineno-13-106" name="__codelineno-13-106"></a>      (d) If the Work includes a "NOTICE" text file as part of its
 </span><span id="__span-13-107"><a id="__codelineno-13-107" name="__codelineno-13-107"></a>          distribution, then any Derivative Works that You distribute must
 </span><span id="__span-13-108"><a id="__codelineno-13-108" name="__codelineno-13-108"></a>          include a readable copy of the attribution notices contained
 </span><span id="__span-13-109"><a id="__codelineno-13-109" name="__codelineno-13-109"></a>          within such NOTICE file, excluding those notices that do not
@@ -4100,7 +4105,7 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-13-142"><a id="__codelineno-13-142" name="__codelineno-13-142"></a>
 </span><span id="__span-13-143"><a id="__codelineno-13-143" name="__codelineno-13-143"></a>   7. Disclaimer of Warranty. Unless required by applicable law or
 </span><span id="__span-13-144"><a id="__codelineno-13-144" name="__codelineno-13-144"></a>      agreed to in writing, Licensor provides the Work (and each
-</span><span id="__span-13-145"><a id="__codelineno-13-145" name="__codelineno-13-145"></a>      Contributor provides its Contributions) on an &quot;AS IS&quot; BASIS,
+</span><span id="__span-13-145"><a id="__codelineno-13-145" name="__codelineno-13-145"></a>      Contributor provides its Contributions) on an "AS IS" BASIS,
 </span><span id="__span-13-146"><a id="__codelineno-13-146" name="__codelineno-13-146"></a>      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
 </span><span id="__span-13-147"><a id="__codelineno-13-147" name="__codelineno-13-147"></a>      implied, including, without limitation, any warranties or conditions
 </span><span id="__span-13-148"><a id="__codelineno-13-148" name="__codelineno-13-148"></a>      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
@@ -4136,24 +4141,24 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
 </span><span id="__span-13-178"><a id="__codelineno-13-178" name="__codelineno-13-178"></a>   APPENDIX: How to apply the Apache License to your work.
 </span><span id="__span-13-179"><a id="__codelineno-13-179" name="__codelineno-13-179"></a>
 </span><span id="__span-13-180"><a id="__codelineno-13-180" name="__codelineno-13-180"></a>      To apply the Apache License to your work, attach the following
-</span><span id="__span-13-181"><a id="__codelineno-13-181" name="__codelineno-13-181"></a>      boilerplate notice, with the fields enclosed by brackets &quot;[]&quot;
-</span><span id="__span-13-182"><a id="__codelineno-13-182" name="__codelineno-13-182"></a>      replaced with your own identifying information. (Don&#39;t include
+</span><span id="__span-13-181"><a id="__codelineno-13-181" name="__codelineno-13-181"></a>      boilerplate notice, with the fields enclosed by brackets "[]"
+</span><span id="__span-13-182"><a id="__codelineno-13-182" name="__codelineno-13-182"></a>      replaced with your own identifying information. (Don't include
 </span><span id="__span-13-183"><a id="__codelineno-13-183" name="__codelineno-13-183"></a>      the brackets!)  The text should be enclosed in the appropriate
 </span><span id="__span-13-184"><a id="__codelineno-13-184" name="__codelineno-13-184"></a>      comment syntax for the file format. We also recommend that a
 </span><span id="__span-13-185"><a id="__codelineno-13-185" name="__codelineno-13-185"></a>      file or class name and description of purpose be included on the
-</span><span id="__span-13-186"><a id="__codelineno-13-186" name="__codelineno-13-186"></a>      same &quot;printed page&quot; as the copyright notice for easier
+</span><span id="__span-13-186"><a id="__codelineno-13-186" name="__codelineno-13-186"></a>      same "printed page" as the copyright notice for easier
 </span><span id="__span-13-187"><a id="__codelineno-13-187" name="__codelineno-13-187"></a>      identification within third-party archives.
 </span><span id="__span-13-188"><a id="__codelineno-13-188" name="__codelineno-13-188"></a>
 </span><span id="__span-13-189"><a id="__codelineno-13-189" name="__codelineno-13-189"></a>   Copyright [yyyy] [name of copyright owner]
 </span><span id="__span-13-190"><a id="__codelineno-13-190" name="__codelineno-13-190"></a>
-</span><span id="__span-13-191"><a id="__codelineno-13-191" name="__codelineno-13-191"></a>   Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+</span><span id="__span-13-191"><a id="__codelineno-13-191" name="__codelineno-13-191"></a>   Licensed under the Apache License, Version 2.0 (the "License");
 </span><span id="__span-13-192"><a id="__codelineno-13-192" name="__codelineno-13-192"></a>   you may not use this file except in compliance with the License.
 </span><span id="__span-13-193"><a id="__codelineno-13-193" name="__codelineno-13-193"></a>   You may obtain a copy of the License at
 </span><span id="__span-13-194"><a id="__codelineno-13-194" name="__codelineno-13-194"></a>
 </span><span id="__span-13-195"><a id="__codelineno-13-195" name="__codelineno-13-195"></a>       http://www.apache.org/licenses/LICENSE-2.0
 </span><span id="__span-13-196"><a id="__codelineno-13-196" name="__codelineno-13-196"></a>
 </span><span id="__span-13-197"><a id="__codelineno-13-197" name="__codelineno-13-197"></a>   Unless required by applicable law or agreed to in writing, software
-</span><span id="__span-13-198"><a id="__codelineno-13-198" name="__codelineno-13-198"></a>   distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+</span><span id="__span-13-198"><a id="__codelineno-13-198" name="__codelineno-13-198"></a>   distributed under the License is distributed on an "AS IS" BASIS,
 </span><span id="__span-13-199"><a id="__codelineno-13-199" name="__codelineno-13-199"></a>   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 </span><span id="__span-13-200"><a id="__codelineno-13-200" name="__codelineno-13-200"></a>   See the License for the specific language governing permissions and
 </span><span id="__span-13-201"><a id="__codelineno-13-201" name="__codelineno-13-201"></a>   limitations under the License.
@@ -4359,15 +4364,15 @@ Just specify the <code>key</code> when creating the registry and pass <code>conf
           </form>
         </aside>
       </div>
-      <script>var consent=__md_get("__consent");if(consent)for(var input of document.forms.consent.elements)input.name&&(input.checked=consent[input.name]||!1);else"file:"!==location.protocol&&setTimeout((function(){document.querySelector("[data-md-component=consent]").hidden=!1}),250);var form=document.forms.consent;for(var action of["submit","reset"])form.addEventListener(action,(function(e){if(e.preventDefault(),"reset"===e.type)for(var n of document.forms.consent.elements)n.name&&(n.checked=!1);__md_set("__consent",Object.fromEntries(Array.from(new FormData(form).keys()).map((function(e){return[e,!0]})))),location.hash="",location.reload()}))</script>
+      <script>var consent=__md_get("__consent");if(consent)for(var input of document.forms.consent.elements)input.name&&(input.checked=consent[input.name]||!1);else"file:"!==location.protocol&&setTimeout(function(){document.querySelector("[data-md-component=consent]").hidden=!1},250);var form=document.forms.consent;for(var action of["submit","reset"])form.addEventListener(action,function(e){if(e.preventDefault(),"reset"===e.type)for(var n of document.forms.consent.elements)n.name&&(n.checked=!1);__md_set("__consent",Object.fromEntries(Array.from(new FormData(form).keys()).map(function(e){return[e,!0]}))),location.hash="",location.reload()})</script>
     
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["announce.dismiss", "content.code.annotate", "content.code.copy", "content.code.select", "content.tabs.link", "content.tooltips", "header.autohide", "navigation.expand", "navigation.footer", "navigation.indexes", "navigation.instant", "navigation.instant.prefetch", "navigation.instant.progress", "navigation.prune", "navigation.sections", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "search.highlight", "search.share", "search.suggest", "toc.follow", "toc.integrate"], "search": "assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["announce.dismiss", "content.code.annotate", "content.code.copy", "content.code.select", "content.tabs.link", "content.tooltips", "header.autohide", "navigation.expand", "navigation.footer", "navigation.indexes", "navigation.instant", "navigation.instant.prefetch", "navigation.instant.progress", "navigation.prune", "navigation.sections", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "search.highlight", "search.share", "search.suggest", "toc.follow", "toc.integrate"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="assets/_markdown_exec_pyodide.js"></script>
       
